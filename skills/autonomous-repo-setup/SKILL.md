@@ -51,7 +51,7 @@ In **Flagship Mode**, copy and adapt from `scheff-stack/templates/`:
    - `guardrails/no-raw-use-effect`: `"error"` in product UI (`src/app/**`, `src/routes/**`, `src/components/**`); isolate external subscriptions in `src/hooks/**`
    - `guardrails/no-hot-path-allocations`: `"error"` inside functions in `**/*.hot.{ts,tsx}`
    - `eslint/no-restricted-imports`: `"error"` forbidding `*.server.*`, `**/server/**`, and Node built-ins from `*.client.*`, `src/components/**`, and `src/hooks/**` (unless explicitly named `*.server.tsx`)
-2. **Additional Anti-Slop Rules:** Consider adding `cloudflare/oxlint-config` (or running the `install-anti-slop` skill, skipping `require-safety-comment-for-type-assertion` so it does not conflict with `guardrails/no-prose-comments`).
+2. **Additional Anti-Slop Rules:** Consider adding `cloudflare/oxlint-config` (skip any rule requiring prose comments on type assertions so it does not conflict with `guardrails/no-prose-comments`).
 3. **Markdown Allowlist Gate:** Copy `templates/scripts/check-markdown-allowlist.mjs` to `scripts/check-markdown-allowlist.mjs` and add `"check:md": "node scripts/check-markdown-allowlist.mjs"` to `package.json` so agents cannot commit unsolicited `.md` files outside allowlisted docs.
 
 Run `rm -rf .next/types && pnpm verify` locally. Fix real correctness, boundary, comment, and accessibility errors caught by the new gate until `pnpm verify` exits `0`.
