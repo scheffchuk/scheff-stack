@@ -9,7 +9,7 @@ scheff-stack/
 ├── install.sh                       # Idempotent symlink installer (--check to verify)
 ├── global/
 │   └── AGENTS.md                    # Global operating rules (~/.agents, ~/.codex, ~/.claude, ~/.gemini)
-├── skills/                          # All 164 global skills (including autonomous-repo-setup & ship-pr)
+├── skills/                          # All 156 global skills (including autonomous-repo-setup & ship-pr)
 ├── templates/
 │   ├── github/
 │   │   ├── ci-nextjs.yml            # Blocking pnpm verify CI for Next.js (+ Convex placeholder)
