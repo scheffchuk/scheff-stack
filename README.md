@@ -22,7 +22,7 @@ scheff-stack/
     ├── repo-setup/              # Playground vs. Flagship onboarding (verify, strict Oxlint, CI, docs, MCPs, routines)
     ├── diagnosing-bugs/         # Repro-first root-cause debugging (+ explain-before-fixing mode)
     ├── grilling/                # Design-tree stress-test ending in an outcome spec
-    ├── retro/                   # Turn repeat mistakes into verified deterministic checks or sharper skills
+    ├── retro/                   # Shift caught mistakes left (with red proof) or run a session retro
     ├── writing-for-agents/      # Authoring & pruning skills and AGENTS.md
     └── agent-browser/           # CLI discovery stub for browser verification
 ```
@@ -53,7 +53,7 @@ cd ~/dev/scheff-stack
 | `repo-setup` | `"set up this repo"` | Configures Playground vs. Flagship repos natively (`pnpm verify`, strict Oxlint, `knip`, blocking CI, 4 living docs, MCPs, weekly sweep). |
 | `diagnosing-bugs` | `"debug this"` / `"explain then fix"` | Tight repro-first diagnosis loop with optional explain-before-fixing mode. |
 | `grilling` | `"grill me"` | Relentless design-tree interview ending in an outcome spec + acceptance checks. |
-| `retro` | `"run a retro"` | Session retrospective pushing repeat issues down to verified deterministic checks or tighter skills. |
+| `retro` | `"shift left"`, `"run a retro"` | Shift a caught mistake left into the earliest failing check (with red proof), or run a session retrospective. |
 | `writing-for-agents` | *(editing skills / `AGENTS.md`)* | Discipline for writing and pruning skills and `AGENTS.md`. |
 | `agent-browser` | *(UI verification)* | Discovery stub for `agent-browser` CLI verification. |
 
