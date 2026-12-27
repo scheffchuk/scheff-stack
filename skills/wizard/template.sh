@@ -34,7 +34,9 @@ _wiz_cleanup() {
     rm -f "$_WIZ_TMP"
   fi
 }
-trap _wiz_cleanup EXIT INT TERM
+trap _wiz_cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # _clear wipes the terminal so only the current step is on screen. No-op when
 # output isn't a terminal, so piped logs stay readable.
@@ -177,10 +179,10 @@ write_env() {
   fi
   if [[ "$value" != *"'"* ]]; then
     formatted="${key}='${value}'"
-  elif [[ "$value" != *'"'* ]]; then
+  elif [[ "$value" != *'"'* && "$value" != *\\* ]]; then
     formatted="${key}=\"${value}\""
   else
-    warn "value for $key contains both single and double quotes; escaping with double quotes (verify loader compatibility)"
+    warn "value for $key contains special quote/backslash combinations; escaping with double quotes (verify loader compatibility)"
     local escaped="${value//\\/\\\\}"
     escaped="${escaped//\"/\\\"}"
     formatted="${key}=\"${escaped}\""

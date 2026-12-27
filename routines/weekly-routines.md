@@ -53,7 +53,7 @@ Branch: `chore/monthly-rot`
 
 ```text
 Run the monthly doc and skill rot audit for <repo> (following the Shared Run Contract):
-0. Check today's day of month (`date +%d`). If greater than 7, exit cleanly immediately with a one-line skip note.
+0. Check today's day of month (`date +%-d`). If greater than 7, exit cleanly immediately with a one-line skip note.
 1. Inspect AGENTS.md, CLAUDE.md, PRINCIPLES.md (or PRODUCT.md), SECURITY.md, and any repo-local skills or markdown docs.
 2. Identify stale rules to delete or tighten:
    - Prose rules in AGENTS.md now enforced deterministically by types, Oxlint, or tests.

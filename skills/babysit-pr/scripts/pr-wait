@@ -253,27 +253,42 @@ def lock(repo: str, pr: int) -> Any:
     return handle
 
 
-def required_checks(repo: str, base: str) -> tuple[set[str], bool]:
+def required_checks(repo: str, base: str) -> tuple[set[str], bool, str | None]:
     """Required check names for the base branch, from rulesets and classic branch
-    protection. Returns (names, known); known is False when a non-404 lookup fails
-    so callers never treat unknown branch-protection policy as no required checks."""
-    sources = (
-        (
-            f"repos/{repo}/rules/branches/{base}",
-            '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context',
-        ),
-        (f"repos/{repo}/branches/{base}/protection/required_status_checks", ".contexts[]?, .checks[]?.context"),
-    )
+    protection. Returns (names, known, permanent_error)."""
+    rules_path = f"repos/{repo}/rules/branches/{base}"
+    rules_jq = '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context'
+    protection_path = f"repos/{repo}/branches/{base}/protection/required_status_checks"
+    protection_jq = ".contexts[]?, .checks[]?.context"
+
     names: set[str] = set()
-    known = True
-    for path, jq in sources:
-        try:
-            names.update(gh_lines(["api", path, "--jq", jq]))
-        except GhError as error:
-            if "HTTP 404" not in str(error):  # 404 means no protection, which is normal
-                known = False
-                log(f"could not read required checks from {path}: {error}")
-    return names, known
+    rules_ok = False
+    try:
+        names.update(gh_lines(["api", rules_path, "--jq", rules_jq]))
+        rules_ok = True
+    except GhError as error:
+        if "HTTP 404" in str(error):
+            rules_ok = True
+        elif not error.transient:
+            return names, False, f"{rules_path}: {error}"
+        else:
+            log(f"could not read required checks from {rules_path}: {error}")
+            return names, False, None
+
+    try:
+        names.update(gh_lines(["api", protection_path, "--jq", protection_jq]))
+    except GhError as error:
+        msg = str(error)
+        if "HTTP 404" in msg or (rules_ok and "HTTP 403" in msg):
+            if "HTTP 403" in msg:
+                log(f"classic branch protection requires admin read ({protection_path}); using rulesets")
+        elif not error.transient:
+            return names, False, f"{protection_path}: {error}"
+        else:
+            log(f"could not read required checks from {protection_path}: {error}")
+            return names, False, None
+
+    return names, True, None
 
 
 def parse_gating_bots(raw: str) -> tuple[str, tuple[str, ...]]:
@@ -315,6 +330,7 @@ class Watcher:
         self.events = 0
         self.required: set[str] | None = None
         self.required_known = False
+        self.required_error: str | None = None
         self.required_base: str | None = None
         self.prev_snapshot: tuple[str, str, list[tuple[str, str]]] | None = None
         self.green_since: float | None = None
@@ -425,12 +441,14 @@ class Watcher:
 
         base = pr["baseRefName"]
         if self.required is None or not self.required_known or self.required_base != base:
-            self.required, self.required_known = required_checks(self.repo, base)
+            self.required, self.required_known, self.required_error = required_checks(self.repo, base)
             self.required_base = base
+            if self.required_error:
+                self.finish(1, [f"could not read required checks for {base}: {self.required_error}"])
             if self.required_known:
                 gate_label = ", ".join(sorted(self.required)) or "none set, so every CI check gates"
             else:
-                gate_label = "unknown (policy lookup failed; will retry and not declare ready)"
+                gate_label = "unknown (transient policy lookup failure; will retry and not declare ready)"
             log(f"watching {self.repo}#{self.pr} until {self.until}; required checks: {gate_label}")
         checks = self.fetch_checks()
         head = pr["headRefOid"]
@@ -466,7 +484,7 @@ class Watcher:
         stable = snapshot == self.prev_snapshot
         self.prev_snapshot = snapshot
 
-        if self.required_known and not gate and not watched:
+        if self.required_known and not gate:
             if self.empty_checks_head != head:
                 self.empty_checks_head = head
                 self.empty_checks_since = time.monotonic()
@@ -646,12 +664,14 @@ class Watcher:
         if self.until != "any-change":
             if merge_state == "DIRTY":
                 self.finish(1, [dirty_line])
-            if fail_lines or bot_failures:
-                self.finish(1, fail_lines + bot_failures)
+            if fail_lines:
+                self.finish(1, fail_lines)
             if green and self.until == "green":
                 self.reported.add(checks_key)
                 self.finish(0, [f"green on {short}: {summary}{self.behind(base, base_oid, head)}"])
             if self.until == "ready":
+                if bot_failures:
+                    self.finish(1, bot_failures)
                 if pr.get("isDraft") or WIP_RE.match(pr.get("title") or ""):
                     self.finish(1, [f"PR is draft or WIP on {short}: mark ready and remove WIP prefix before finishing"])
                 if changes_requested:

@@ -43,7 +43,7 @@ With `review`, `interrupt`, and `performance` from the main flow, that's all six
 
 ## References underneath
 
-Model-invoked skills the others lean on. Reach for them directly when the **knowledge**, not a process, is what's missing.
+Reference skills the others lean on. Reach for them directly when the **knowledge**, not a process, is what's missing.
 
 - **`/apple-design`**: Apple's principles for interface design and fluid, physical motion, translated for the web.
 - **`/animation-vocabulary`**: when the problem is the **word**. "What's it called when…" turns a vague description into the exact term to prompt with.

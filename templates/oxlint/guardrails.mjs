@@ -1,5 +1,5 @@
 const EXTERNAL_HTTPS_URL_LINE_RE =
-  /^(?:(?:@ts-expect-error\s+)?https:\/\/(?!localhost(?::|\/|$)|127\.0\.0\.1(?::|\/|$)|0\.0\.0\.0(?::|\/|$)|\[::1\])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/\S*)?)$/iu;
+  /^(?:(?:@ts-expect-error\s+|(?:eslint|oxlint)-disable(?:-next-line|-line)\s+[\w/@-]+(?:\s*,\s*[\w/@-]+)*\s+--\s+)?https:\/\/(?!localhost(?::|\/|$)|127\.0\.0\.1(?::|\/|$)|0\.0\.0\.0(?::|\/|$)|\[::1\])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/\S*)?)$/iu;
 const TRIPLE_SLASH_DIRECTIVE_RE = /^\/\s*<reference\b[^>\n]+\/>\s*$/u;
 const TOOL_DIRECTIVE_LINE_RE =
   /^(?:@vitest-environment\s+[a-zA-Z0-9._-]+|@vite-ignore|@jsx(?:ImportSource|Frag|Runtime)?(?:\s+\S+)?|@__PURE__|@__NO_SIDE_EFFECTS__|webpack[A-Z]\w*\s*:\s*(?:true|false|"[^"]*"|'[^']*'|\d+)(?:\s*,\s*webpack[A-Z]\w*\s*:\s*(?:true|false|"[^"]*"|'[^']*'|\d+))*)$/u;
@@ -157,12 +157,7 @@ const noHotPathAllocationsRule = {
       }
     };
     const enterFn = (node) => {
-      if (
-        functionDepth > 0 &&
-        (node.type === "FunctionDeclaration" ||
-          node.type === "FunctionExpression" ||
-          node.type === "ArrowFunctionExpression")
-      ) {
+      if (functionDepth > 0) {
         context.report({
           node,
           messageId: "noHotAllocation",
@@ -193,6 +188,7 @@ const noHotPathAllocationsRule = {
         reportIfHot(node, "array literal allocation");
       },
       RestElement(node) {
+        if (node.parent?.type?.startsWith("TS")) return;
         reportIfHot(node, "rest parameter/destructuring allocation");
       },
       SpreadElement(node) {
@@ -390,9 +386,19 @@ const noRawUseEffectRule = {
     schema: [],
   },
   create(context) {
-    const reactNamespaces = new Set(["React"]);
-    const effectAliases = new Set(REACT_EFFECT_HOOKS);
-    const nonReactBindings = new Set();
+    const explicitReactNamespaces = new Set();
+    const explicitReactEffects = new Set();
+    const topLevelNonReactBindings = new Set();
+
+    function isTopLevel(node) {
+      const parentType = node.parent?.type;
+      return (
+        !parentType ||
+        parentType === "Program" ||
+        parentType === "ExportNamedDeclaration" ||
+        parentType === "ExportDefaultDeclaration"
+      );
+    }
 
     return {
       ImportDeclaration(node) {
@@ -403,37 +409,39 @@ const noRawUseEffectRule = {
               specifier.type === "ImportDefaultSpecifier" ||
               specifier.type === "ImportNamespaceSpecifier"
             ) {
-              reactNamespaces.add(specifier.local.name);
+              explicitReactNamespaces.add(specifier.local.name);
             } else if (
               specifier.type === "ImportSpecifier" &&
               specifier.imported.type === "Identifier" &&
               REACT_EFFECT_HOOKS.has(specifier.imported.name)
             ) {
-              effectAliases.add(specifier.local.name);
+              explicitReactEffects.add(specifier.local.name);
             }
           }
         } else {
           for (const specifier of node.specifiers) {
-            nonReactBindings.add(specifier.local.name);
+            topLevelNonReactBindings.add(specifier.local.name);
           }
         }
       },
       FunctionDeclaration(node) {
-        if (node.id?.type === "Identifier") {
-          nonReactBindings.add(node.id.name);
+        if (node.id?.type === "Identifier" && isTopLevel(node)) {
+          topLevelNonReactBindings.add(node.id.name);
         }
       },
       CallExpression(node) {
         const callee = node.callee;
         const isDirectCall =
           callee.type === "Identifier" &&
-          effectAliases.has(callee.name) &&
-          !nonReactBindings.has(callee.name);
+          (explicitReactEffects.has(callee.name) ||
+            (REACT_EFFECT_HOOKS.has(callee.name) &&
+              !topLevelNonReactBindings.has(callee.name)));
         const isMemberCall =
           callee.type === "MemberExpression" &&
           callee.object.type === "Identifier" &&
-          reactNamespaces.has(callee.object.name) &&
-          !nonReactBindings.has(callee.object.name) &&
+          (explicitReactNamespaces.has(callee.object.name) ||
+            (callee.object.name === "React" &&
+              !topLevelNonReactBindings.has("React"))) &&
           Array.from(REACT_EFFECT_HOOKS).some((hook) =>
             isStaticPropertyName(callee, hook),
           );

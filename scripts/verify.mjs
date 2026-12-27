@@ -20,16 +20,31 @@ function run(cmd, args, opts = {}) {
 function parseFrontmatter(content) {
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!match) return null;
-  const block = match[1];
-  const getField = (key) => {
-    const m = block.match(new RegExp(`^${key}:\\s*(.+)$`, "m"));
-    if (!m) return null;
-    return m[1].trim().replace(/^["']|["']$/g, "");
-  };
+  const lines = match[1].split(/\r?\n/);
+  const fields = {};
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const m = line.match(/^([A-Za-z0-9_-]+):[ \t]*(.*)$/);
+    if (!m) continue;
+    const key = m[1];
+    let val = m[2].trim();
+    if (val === "" || /^[|>][-+]?$/.test(val)) {
+      const folded = val.startsWith(">") || val === "";
+      const chunks = [];
+      while (i + 1 < lines.length && /^[ \t]+/.test(lines[i + 1])) {
+        i += 1;
+        chunks.push(lines[i].trim());
+      }
+      val = chunks.join(folded ? " " : "\n");
+    } else {
+      val = val.replace(/^["']|["']$/g, "");
+    }
+    fields[key] = val;
+  }
   return {
-    name: getField("name"),
-    description: getField("description"),
-    disableModelInvocation: getField("disable-model-invocation") === "true",
+    name: fields.name || null,
+    description: fields.description || null,
+    disableModelInvocation: fields["disable-model-invocation"] === "true",
   };
 }
 
@@ -144,6 +159,16 @@ function checkSkillsInventory() {
     if (!fm.disableModelInvocation) {
       modelInvokedCount += 1;
       modelInvokedDescChars += fm.description.length;
+    } else {
+      const openaiYaml = join(skillsDir, name, "agents", "openai.yaml");
+      if (existsSync(openaiYaml)) {
+        const yamlContent = readFileSync(openaiYaml, "utf8");
+        if (!/allow_implicit_invocation:\s*false/.test(yamlContent)) {
+          errors.push(
+            `skills/${name}/agents/openai.yaml must set allow_implicit_invocation: false to match disable-model-invocation: true`,
+          );
+        }
+      }
     }
 
     const linkRe = /\[[^\]]+\]\(([^)#\s]+)\)/g;

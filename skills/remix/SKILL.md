@@ -483,7 +483,7 @@ Every finish reports the changed files and the verification: checks run and
 the original-colors fidelity side by side with the source. Then add
 source-versus-result captures (clips for motion), knobs and defaults,
 swappable assets, and unverified behavior or remaining differences. With a
-board, give its link, and in Design mode hand off source edits the
-visual-edit way; the board is the report, so do not also publish a separate
+board, give its link, and in Design mode hand off source edits via the
+pending handoff; the board is the report, so do not also publish a separate
 report page. Without Design, include the three image sets above and the
 reason the board was skipped.

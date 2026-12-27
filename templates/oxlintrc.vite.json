@@ -43,14 +43,15 @@
         "src/components/**/*.{ts,tsx}",
         "src/hooks/**/*.{ts,tsx}"
       ],
-      "globals": {
-        "Buffer": "off",
-        "__dirname": "off",
-        "__filename": "off",
-        "global": "off",
-        "require": "off"
-      },
       "rules": {
+        "no-restricted-globals": [
+          "error",
+          "Buffer",
+          "__dirname",
+          "__filename",
+          "global",
+          "require"
+        ],
         "no-restricted-imports": [
           "error",
           {
@@ -122,6 +123,7 @@
         "**/*.server.{ts,tsx}"
       ],
       "rules": {
+        "no-restricted-globals": "off",
         "no-restricted-imports": "off"
       }
     },
@@ -163,6 +165,7 @@
         "**/*.spec.{ts,tsx}"
       ],
       "rules": {
+        "no-restricted-globals": "off",
         "no-restricted-imports": "off",
         "guardrails/no-direct-process-env": "off",
         "guardrails/no-raw-use-effect": "off"

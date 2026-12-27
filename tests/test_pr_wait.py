@@ -58,7 +58,7 @@ class PrWaitTests(unittest.TestCase):
         self.state_patch.start()
         self.addCleanup(self.state_patch.stop)
 
-    def _run_polls(self, watcher, pr_seq, checks_seq, req=(set(), True)):
+    def _run_polls(self, watcher, pr_seq, checks_seq, req=(set(), True, None)):
         with (
             mock.patch.object(pr_wait, "required_checks", return_value=req),
             mock.patch.object(watcher, "fetch_pr", side_effect=pr_seq),
@@ -138,8 +138,33 @@ class PrWaitTests(unittest.TestCase):
     def test_unknown_required_checks_never_reports_ready(self) -> None:
         w = pr_wait.Watcher("acme/app", 42, "ready", 5, gating_bots="none")
         checks = {"verify": {"name": "verify", "bucket": "pass", "link": "", "description": ""}}
-        code = self._run_polls(w, [make_pr(), make_pr()], [checks, checks], req=(set(), False))
+        code = self._run_polls(w, [make_pr(), make_pr()], [checks, checks], req=(set(), False, None))
         self.assertIsNone(code)
+
+    def test_permanent_required_checks_error_exits_1(self) -> None:
+        w = pr_wait.Watcher("acme/app", 42, "ready", 5, gating_bots="none")
+        checks = {"verify": {"name": "verify", "bucket": "pass", "link": "", "description": ""}}
+        code = self._run_polls(w, [make_pr()], [checks], req=(set(), False, "HTTP 403 Forbidden"))
+        self.assertEqual(code, 1)
+
+    def test_bot_only_repo_without_ci_checks_completes(self) -> None:
+        w = pr_wait.Watcher(
+            "acme/app", 42, "ready", 5, gating_bots="auto", bot_grace=0, no_checks_grace=0
+        )
+        checks = {
+            "Greptile Review": {"name": "Greptile Review", "bucket": "pass", "link": "", "description": ""},
+        }
+        code = self._run_polls(w, [make_pr(), make_pr()], [checks, checks])
+        self.assertEqual(code, 0)
+
+    def test_until_green_ignores_non_required_gating_bot_failure(self) -> None:
+        w = pr_wait.Watcher("acme/app", 42, "green", 5, gating_bots="auto", bot_grace=0)
+        checks = {
+            "verify": {"name": "verify", "bucket": "pass", "link": "", "description": ""},
+            "Greptile Review": {"name": "Greptile Review", "bucket": "fail", "link": "", "description": ""},
+        }
+        code = self._run_polls(w, [make_pr(), make_pr()], [checks, checks])
+        self.assertEqual(code, 0)
 
     def test_auto_bots_and_zero_checks_complete_after_grace(self) -> None:
         w = pr_wait.Watcher(

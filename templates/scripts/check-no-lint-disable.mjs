@@ -5,8 +5,8 @@ import { join } from "node:path";
 
 const SOURCE_EXT_RE = /\.(?:[cm]?[jt]sx?)$/i;
 const DISABLE_RE = /\b(?:eslint|oxlint)-disable(?:-next-line|-line)?\b/i;
-const EXTERNAL_HTTPS_RE =
-  /https:\/\/(?!localhost(?::|\/|$)|127\.0\.0\.1(?::|\/|$)|0\.0\.0\.0(?::|\/|$)|\[::1\])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/\S*)?/i;
+const ALLOWED_TARGETED_DISABLE_RE =
+  /^\s*(?:\/\/|\/\*)\s*(?:eslint|oxlint)-disable(?:-next-line|-line)\s+[\w/@-]+(?:\s*,\s*[\w/@-]+)*\s+--\s+https:\/\/(?!localhost(?::|\/|$)|127\.0\.0\.1(?::|\/|$)|0\.0\.0\.0(?::|\/|$)|\[::1\])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/\S*)?\s*(?:\*\/)?\s*$/i;
 
 const DEFAULT_IGNORE_PREFIXES = [
   "convex/_generated/",
@@ -76,7 +76,7 @@ for (const filePath of files) {
   const lines = readFileSync(fullPath, "utf8").split(/\r?\n/);
   for (let idx = 0; idx < lines.length; idx += 1) {
     const line = lines[idx];
-    if (DISABLE_RE.test(line) && !EXTERNAL_HTTPS_RE.test(line)) {
+    if (DISABLE_RE.test(line) && !ALLOWED_TARGETED_DISABLE_RE.test(line)) {
       violations.push(`${filePath}:${idx + 1}: ${line.trim()}`);
     }
   }

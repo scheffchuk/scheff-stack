@@ -166,6 +166,12 @@ test("guardrails/no-prose-comments enforces external https:// URLs and multi-lin
         loc: {},
       },
       {
+        type: "Line",
+        value:
+          " oxlint-disable-next-line typescript/no-explicit-any -- https://github.com/org/repo/issues/42",
+        loc: {},
+      },
+      {
         type: "Block",
         value: "*\n * @vitest-environment jsdom\n ",
         loc: {},
@@ -196,6 +202,10 @@ test("guardrails/no-hot-path-allocations flags nested declarations, rest, and .m
       { visit: "FunctionDeclaration", node: { type: "FunctionDeclaration" } },
       { visit: "FunctionDeclaration", node: { type: "FunctionDeclaration" } },
       { visit: "FunctionDeclaration:exit", node: {} },
+      {
+        visit: "RestElement",
+        node: { type: "RestElement", parent: { type: "TSFunctionType" } },
+      },
       { visit: "RestElement", node: { type: "RestElement" } },
       {
         visit: "NewExpression",
@@ -336,7 +346,17 @@ test("guardrails/no-raw-use-effect catches useLayoutEffect and aliased imports w
       },
       {
         visit: "FunctionDeclaration",
-        node: { id: { type: "Identifier", name: "useInsertionEffect" } },
+        node: {
+          id: { type: "Identifier", name: "useInsertionEffect" },
+          parent: { type: "Program" },
+        },
+      },
+      {
+        visit: "FunctionDeclaration",
+        node: {
+          id: { type: "Identifier", name: "ue" },
+          parent: { type: "BlockStatement" },
+        },
       },
       {
         visit: "CallExpression",
@@ -419,7 +439,7 @@ test("check-markdown-allowlist.mjs allows CODING_STANDARDS.md, rejects stray md,
   }
 });
 
-test("check-no-lint-disable.mjs blocks raw eslint-disable and allows URL-linked suppression", () => {
+test("check-no-lint-disable.mjs blocks raw and file-wide disables while allowing targeted URL-linked suppressions", () => {
   const dir = makeTmp("scheff-disable-");
   const script = join(
     REPO_ROOT,
@@ -431,13 +451,25 @@ test("check-no-lint-disable.mjs blocks raw eslint-disable and allows URL-linked 
     initGitRepo(dir);
     writeFileSync(
       join(dir, "ok.ts"),
-      "// oxlint-disable-next-line https://github.com/org/repo/issues/1\nexport const x = 1;\n",
+      "// oxlint-disable-next-line typescript/no-explicit-any -- https://github.com/org/repo/issues/1\nexport const x = 1;\n",
     );
     const ok = spawnSync(process.execPath, [script], {
       cwd: dir,
       encoding: "utf8",
     });
     assert.equal(ok.status, 0, ok.stderr);
+
+    writeFileSync(
+      join(dir, "filewide.ts"),
+      "/* eslint-disable -- https://github.com/org/repo/issues/1 */\nexport const z = 3;\n",
+    );
+    const filewide = spawnSync(process.execPath, [script], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    assert.equal(filewide.status, 1);
+    assert.match(filewide.stderr, /filewide\.ts:1/);
+    rmSync(join(dir, "filewide.ts"));
 
     writeFileSync(join(dir, "bad.ts"), "/* eslint-disable */\nexport const y = 2;\n");
     const bad = spawnSync(process.execPath, [script], {

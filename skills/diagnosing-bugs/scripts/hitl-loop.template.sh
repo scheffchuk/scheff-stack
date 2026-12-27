@@ -47,9 +47,9 @@ printf '\n--- Captured ---\n'
 printf 'REPRODUCED=%s\n' "$REPRODUCED"
 printf 'ERROR_MSG=%s\n' "$ERROR_MSG"
 
-case "${REPRODUCED,,}" in
-  y|yes) exit 1 ;;
-  n|no)  exit 0 ;;
+case "$REPRODUCED" in
+  [Yy]|[Yy][Ee][Ss]) exit 1 ;;
+  [Nn]|[Nn][Oo])     exit 0 ;;
   *)
     printf 'Invalid y/n verdict: %s\n' "$REPRODUCED" >&2
     exit 2

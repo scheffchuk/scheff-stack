@@ -17,8 +17,7 @@ An agent skill for implementing smooth, native-feeling animations using React's 
 
 ```
 react-view-transitions/
-├── SKILL.md                      # Core skill (always loaded)
-├── REFERENCE.md                     # Full compiled document (all references expanded)
+├── SKILL.md                      # Core skill
 └── references/
     ├── implementation.md         # Step-by-step implementation workflow
     ├── patterns.md               # Real-world patterns and events API
