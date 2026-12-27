@@ -1,56 +1,65 @@
 # scheff-stack
 
-Personal AI engineering workflow dotfiles: global agent operating rules, chained skills, deterministic Oxlint guardrails, blocking CI templates, and autonomous routine playbooks—version-controlled in one place and symlinked across **Antigravity / T3 Code**, **Claude Code**, and **Codex**.
+Personal AI engineering workflow: core operating principles and composable markdown skills—version-controlled in one lightweight repo and symlinked across **Antigravity / T3 Code**, **Claude Code**, and **Codex**.
 
 ## What Lives Here
 
 ```text
 scheff-stack/
-├── install.sh                               # Safe idempotent symlink installer (--check, --force, --help)
-├── scripts/
-│   └── verify.mjs                           # Repo self-verification (syntax, skills, workflows, tests)
-├── tests/
-│   ├── stack.test.mjs                       # Tests for install.sh, guardrails, markdown/disable gates, wizard
-│   └── test_pr_wait.py                      # State-machine unit tests for babysit-pr/scripts/pr-wait
-├── .github/workflows/
-│   └── ci.yml                               # Blocking SHA-pinned CI running node scripts/verify.mjs
+├── README.md                    # Boundaries, skill index, quick start
+├── install.sh                   # Idempotent symlink installer (--check, --force)
 ├── global/
-│   └── AGENTS.md                            # Global operating rules (~/.agents, ~/.codex, ~/.claude, ~/.gemini)
-├── skills/                                  # Global skills (PR/thread lifecycle, repo setup, UI/design, Vercel)
-├── templates/
-│   ├── github/
-│   │   ├── ci-nextjs.yml                    # SHA-pinned pnpm verify CI for Next.js (+ Convex placeholder)
-│   │   ├── ci-vite.yml                      # SHA-pinned pnpm verify CI for Vite / TanStack Start
-│   │   └── react-doctor.yml                 # SHA-pinned blocking (error) React Doctor workflow
-│   ├── oxlint/
-│   │   └── guardrails.mjs                   # Zero-dep Oxlint JS plugin (URL-only comments, hot-path, env, effects)
-│   ├── scripts/
-│   │   ├── check-markdown-allowlist.mjs     # Blocks unsolicited .md files & enforces AGENTS.md/CLAUDE.md line budget
-│   │   └── check-no-lint-disable.mjs        # Blocks raw eslint/oxlint-disable comments without an https:// URL
-│   ├── oxlintrc.nextjs.json                 # Strict zero-warning Oxlint config + path boundaries (Next.js)
-│   ├── oxlintrc.vite.json                   # Strict zero-warning Oxlint config + path boundaries (Vite / TanStack Start)
-│   └── docs/
-│       ├── PRINCIPLES.template.md           # Product principles & anti-references template
-│       └── SECURITY.template.md             # Trust boundaries (path + lint enforced) & threat-model template
-└── routines/
-    └── weekly-routines.md                   # Staggered weekly + monthly doc/skill rot T3 routine prompts
+│   └── AGENTS.md                # Core operating principles (~25 lines)
+└── skills/                      # 14 lightweight markdown skills (zero vendored packs)
+    ├── ship-pr/                 # Full-stop PR chain (verify -> 2-axis review -> visual proof -> file -> babysit)
+    ├── full-send/               # Explicit opt-in unattended merge (user-only)
+    ├── file-pr/                 # Problem-first PRs, Merge Danger, explanatory proof, secret scrub
+    ├── babysit-pr/              # Watch CI & bots, fix verified issues, WIP-on-pushback
+    ├── modernize/               # Check base drift (MODERNIZE / REWORK / CLOSE) & rebase
+    ├── catch-up/                # Re-enter stale threads: DROP + settle or CONTINUE + 15-sec ELI5
+    ├── takeover/                # Finish someone else's PR/branch/thread, preserve credit
+    ├── council/                 # 3-provider parallel read-only audit or N/10 fix loop
+    ├── repo-setup/              # Playground vs. Flagship onboarding (verify, strict Oxlint, CI, docs, routines)
+    ├── diagnosing-bugs/         # Repro-first root-cause debugging (+ explain-before-fixing mode)
+    ├── grilling/                # Design-tree stress-test interview
+    ├── retro/                   # Turn repeat mistakes into deterministic checks or sharper skills
+    ├── writing-for-agents/      # Authoring & pruning skills and AGENTS.md
+    └── agent-browser/           # CLI discovery stub for browser verification
 ```
 
-## Quick Start (Local Machine or New Cloud VPS)
+## Quick Start
 
 ```bash
 git clone https://github.com/scheffchuk/scheff-stack.git ~/dev/scheff-stack
 cd ~/dev/scheff-stack
-./install.sh          # Links global/AGENTS.md (~/.agents, ~/.codex, ~/.claude, ~/.gemini) and skills/* (~/.agents/skills, ~/.claude/skills, ~/.gemini/config/skills); backs up existing non-symlink files
-./install.sh --check  # Verify all symlinks point cleanly into this repo (read-only)
-node scripts/verify.mjs
+./install.sh          # Symlink global/AGENTS.md and skills/* into ~/.agents, ~/.codex, ~/.claude, ~/.gemini
+./install.sh --check  # Verify symlinks cleanly (read-only)
 ```
+
+`install.sh` only manages `global/AGENTS.md` and the skills in `skills/`—it leaves any third-party skills installed locally in `~/.agents/skills/` untouched.
+
+## Skills
+
+| Skill | Invocation | What It Does |
+| :--- | :--- | :--- |
+| `ship-pr` | Auto / `"ship this PR"` | End-to-end full-stop shipping: `pnpm verify`, 2-axis review loop, browser proof, `file-pr`, `babysit-pr` (never merges). |
+| `full-send` | User-only (`"full send"`) | Unattended end-to-end shipping through merge when permitted by repo `AGENTS.md`. |
+| `file-pr` | Auto / `"file a PR"` | Concise problem-first PR with Merge Danger, explanatory visual/proof, secret scrub, and model attribution. |
+| `babysit-pr` | Auto / `"babysit"` | Monitors CI & review bots (`watch_pull_request` in T3 Code, `gh` fallback), enforces WIP-on-pushback. |
+| `modernize` | Auto / `"modernize"` | Checks base drift for conceptual conflicts (`MODERNIZE` / `REWORK` / `CLOSE`) before rebasing. |
+| `catch-up` | User-only (`/catch-up`) | Read-only 15-second ELI5 (`DROP` or `CONTINUE`) for stale threads; cleans up/settles only when approved. |
+| `takeover` | User-only (`/takeover`) | Finishes someone else's PR, branch, or thread while preserving original contributor credit. |
+| `council` | User-only (`/council`) | Parallel 3-provider review audit (read-only by default, or loop to target score `N/10`). |
+| `repo-setup` | User-only (`/repo-setup`) | Configures Playground vs. Flagship repos natively (`pnpm verify`, strict Oxlint, blocking CI, docs, MCPs, weekly sweep). |
+| `diagnosing-bugs` | Auto / `"debug this"` | Tight repro-first diagnosis loop with optional explain-before-fixing mode. |
+| `grilling` | Auto / `"grill me"` | Relentless design-tree interview to resolve requirements before coding. |
+| `retro` | User-only (`/retro`) | Session retrospective pushing repeat issues down to deterministic checks or tighter skills. |
+| `writing-for-agents` | Auto / skill edits | Discipline for writing and pruning skills and `AGENTS.md`. |
+| `agent-browser` | Auto / UI checks | Discovery stub for `agent-browser` CLI verification. |
 
 ## Core Operating Boundaries
 
-1. **2+1 Project Cap:** At most 2 active flagship repos + 1 playground pinned in T3 Code; archive everything else.
-2. **Codebase as Memory (3-Turn Ceiling):** If a feature thread takes more than 3 human nudges or a failure repeats, run `/retro` and encode the fix deterministically (type, lint rule, path boundary, or test) instead of appending prose to `AGENTS.md`.
-3. **Two-Tier Rigidity (Playground vs. Flagship):** Keep Playgrounds loose (local `pnpm verify`, skip GitHub Actions CI & routines); harden Flagships with blocking CI + GitHub rulesets, blocking `react-doctor`, `oxlint --deny-warnings`, URL-only code comments, lint-disable bans, path-enforced boundaries, markdown allowlist checks, and monthly doc/skill rot sweeps.
-4. **Ship via `ship-pr` (Full Stop) or `full-send`:** Non-trivial PRs run deterministic verify + markdown/lint-disable checks → two-axis fresh-context adversarial review loop (`Standards` + `Spec` to 0 blocking with diff-growth circuit breaker) → `agent-browser` visual proof → pre-push secret scan & `file-pr` → `babysit-pr` ready for 1-click human merge. Use explicit `full-send` only when unattended merge is desired and allowed by repo rules.
-5. **Composable PR & Thread Lifecycle:** Use `file-pr`, `leaving-pr-comments`, `babysit-pr` (+ `scripts/pr-wait`), `modernize`, `catch-up`, `takeover`, and `council` standalone or composed from `ship-pr` / `full-send`.
-6. **Bootstrap via `autonomous-repo-setup`:** Open any new or promoted repo and run `autonomous-repo-setup` in `playground` or `flagship` mode.
+1. **3-Turn Ceiling (Codebase as Memory):** If a feature thread takes more than 3 human nudges or a mistake repeats, run `/retro` and encode a deterministic check (type, strict Oxlint rule, path boundary, or test) instead of growing prose.
+2. **Two-Tier Rigidity:** Keep Playgrounds fast (local `pnpm verify` + `oxlint --deny-warnings`, skip CI & routines); harden Flagships with blocking CI, `react-doctor`, strict Oxlint boundaries, grounded `PRINCIPLES.md`/`SECURITY.md`/`AGENTS.md`, and a single weekly health sweep.
+3. **Skill Freeze (≤25 Global Skills):** Keep global skills lean and high-signal; put stack-specific third-party skills in the repos that need them.
+4. **Clean Worktrees & Unattended Janitor Work:** Prune merged worktrees, and run maintenance via weekly routines instead of manual chores.

@@ -1,6 +1,2 @@
-interface:
-  display_name: "Full Send"
-  short_description: "Verify, review, file, babysit, and merge a PR unattended (explicit opt-in only)"
-  default_prompt: "full send: take this change to a merged PR unattended."
 policy:
   allow_implicit_invocation: false

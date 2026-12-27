@@ -1,6 +1,2 @@
-interface:
-  display_name: "Council"
-  short_description: "Run a 3-provider parallel read-only code review council (report-only by default; loop on council N)"
-  default_prompt: "Use $council to run a read-only 3-provider review and report verified findings and scores."
 policy:
   allow_implicit_invocation: false

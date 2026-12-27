@@ -28,5 +28,5 @@ Take ownership of finishing the original goal while preserving original contribu
 
 ## 4. Ship & Report
 
-- When finishing with a PR, use `file-pr` to open or update it, then `babysit-pr` through CI and review bots. Use `leaving-pr-comments` for replies. Merge or close the original PR only when explicitly authorized.
+- When finishing with a PR, use `file-pr` to open or update it, then `babysit-pr` through CI and review bots. Use the `🤖` attribution callout from `AGENTS.md` for replies. Merge or close the original PR only when explicitly authorized.
 - Report: what you inherited, what you changed, how you verified it, how credit was preserved, and any remaining decision.

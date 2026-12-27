@@ -1,6 +1,6 @@
 ---
 name: babysit-pr
-description: Monitor a pull request through CI and review bots, fix verified issues, enforce WIP-on-pushback, and stop when ready. Use when asked to monitor, watch, or babysit a PR, or from ship-pr, full-send, and takeover.
+description: Monitor a PR through CI and review bots, fix verified issues, enforce WIP-on-pushback, and stop when ready. Use when asked to watch or babysit a PR.
 ---
 
 # Babysit PR
@@ -10,7 +10,7 @@ description: Monitor a pull request through CI and review bots, fix verified iss
 Never write manual polling or `sleep` loops. Keep one watcher per PR:
 
 - **In T3 Code:** Handle current checks and comments first, then call `watch_pull_request` and end your turn. Call `unwatch_pull_request` before handing off, blocking, or asking the user a question.
-- **Outside T3 Code:** Run `"$HOME/.agents/skills/babysit-pr/scripts/pr-wait" <pr-url-or-number> [--repo owner/name] [--until ready|green|any-change] [--gating-bots auto|none|greptile,macroscope]` **from the application checkout** (never `cd` into the skill directory, or repo auto-detection can pick `scheff-stack`). Exit `0` = ready/merged, `1` = needs action, `2` = bad input/duplicate lock.
+- **Outside T3 Code:** Wait on CI with `gh pr checks <pr> --watch --fail-fast`, then inspect reviews/threads with `gh pr view <pr> --json state,isDraft,mergeStateStatus,reviewDecision,reviews,comments`.
 
 Rules while watching:
 - **Silent no-op wakeups:** If a wake requires no action, end your turn silently — never post "still waiting".
@@ -22,7 +22,7 @@ Rules while watching:
 - Verify every bot finding against the actual code before editing; separate real breaks from CI flakes.
 - Read `.macroscope/check-run-agents/*.md` if present before replying to Macroscope findings.
 - **Gating vs. advisory bots:** Wait on gating review bots configured in the repo (e.g., Greptile, Macroscope). Treat CodeRabbit as advisory: fix real bugs it catches, but never wait for it or hold readiness on it.
-- Dismiss false positives or low-value asks with a concise written reason and resolve the thread using `leaving-pr-comments`.
+- Dismiss false positives or low-value asks with a concise written reason (using the `🤖` attribution callout from `AGENTS.md`) and resolve the thread only after posting succeeds.
 - **Scope-creep circuit breaker:** Prefer deleting or narrowing code over adding helpers, caches, or options. Prove every fix before pushing and keep a permanent test only if it clears the repo's testing bar. Check `git diff --shortstat <base>` after edits — if review fixes start growing the PR meaningfully, stop immediately, unwatch, and ask the user.
 
 ## WIP on Pushback
