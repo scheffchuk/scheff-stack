@@ -17,8 +17,7 @@ These defaults apply across all repositories unless a repo-level `AGENTS.md`, `C
 - Respect `PRINCIPLES.md`, `DESIGN.md`, and `SECURITY.md` whenever present in a repository.
 
 ## PRs, Lifecycle & Hygiene
-- **Default PR shipping (`ship-pr` / "full stop"):** For non-trivial PRs, run `ship-pr` (`pnpm verify` + `doctor` + `check:md` → two-axis fresh-context review loop with scope-creep guard → `agent-browser` visual proof → `file-pr` → `babysit-pr` to green without merging). Only merge unattended when explicitly told `"full send"` (`full-send`) and permitted by repo rules.
-- **Composable PR & thread skills:** Use `file-pr` (problem-first PRs + Merge Danger), `leaving-pr-comments` (all agent-authored GitHub comments), `babysit-pr` (CI/bot watching + WIP-on-pushback), `modernize` (rebase ideas not just branches), `catch-up` (drop/settle or modernize + ELI5), `takeover` (inherit PR/thread + preserve credit), and `council` (3-provider parallel review).
-- **Personal defaults (override in repo `AGENTS.md`):** Never auto-merge feature PRs on Flagship repos (`whimsy-supply`, `echo-caption-oss`). For cross-provider reviews (`ship-pr` / `council`), pick distinct flagship providers at high reasoning effort (Anthropic, OpenAI, Google) from `orchestrator_capabilities` when available.
-- When onboarding a new repo or promoting a playground to active flagship, run the **`autonomous-repo-setup`** skill in the matching tier (`playground` vs `flagship`).
+- **Default PR shipping (`ship-pr`):** Ship non-trivial PRs with `ship-pr` (stops ready and unmerged); merge unattended only on explicit `full-send` when permitted by the repo's `AGENTS.md`.
+- **Merge & review defaults (override in repo `AGENTS.md`):** Never auto-merge feature PRs on Flagship repos unless explicitly permitted by that repo's `AGENTS.md`. For cross-provider reviews (`ship-pr` / `council`), pick distinct flagship providers at high reasoning effort (Anthropic, OpenAI, Google) from `orchestrator_capabilities` when available.
+- **Repo onboarding:** Run `autonomous-repo-setup` in `playground` or `flagship` mode when onboarding or promoting a repository.
 - Keep diffs scoped, delete dead code left behind by refactors, and do not leave untracked scratch files or stale worktrees behind.

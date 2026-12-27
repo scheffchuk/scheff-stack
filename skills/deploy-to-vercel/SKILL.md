@@ -1,6 +1,7 @@
 ---
 name: deploy-to-vercel
 description: Deploy applications and websites to Vercel. Use when the user requests deployment actions like "deploy my app", "deploy and give me the link", "push this live", or "create a preview deployment".
+disable-model-invocation: true
 metadata:
   author: vercel
   version: "4.0.0"
@@ -56,26 +57,29 @@ Either file means the project is linked. Check for both.
 
 This is the ideal state. The project is linked and has git integration.
 
-1. **Ask the user before pushing.** Never push without explicit approval:
-   ```
-   This project is connected to Vercel via git. I can commit and push to
-   trigger a deployment. Want me to proceed?
-   ```
+1. **Check the current branch and ask the user before pushing.**
+   - If the current branch is the production branch (usually `main`/`master`) and the user asked for a **preview** deployment, do **not** push to it—either switch to a non-production branch or run `vercel deploy [path] -y --no-wait` for a preview without touching production.
+   - Never push without explicit approval:
+     ```
+     This project is connected to Vercel via git on branch <branch> (<preview|production>).
+     I can stage the intended files, commit, and push to trigger a deployment. Want me to proceed?
+     ```
 
-2. **Commit and push:**
+2. **Stage only intended files, commit, and push:**
    ```bash
-   git add .
+   git status --short
+   git add <explicit-files>
    git commit -m "deploy: <description of changes>"
-   git push
+   git push -u origin <branch>
    ```
-   Vercel automatically builds from the push. Non-production branches get preview deployments; the production branch (usually `main`) gets a production deployment.
+   Never run `git add .` blindly (it can sweep untracked secrets or scratch files). Non-production branches get preview deployments; the production branch gets a production deployment.
 
-3. **Retrieve the preview URL.** If the CLI is authenticated:
+3. **Retrieve the exact deployment URL for this commit.** If the CLI is authenticated, match the deployment whose `meta.githubCommitSha` (or commit SHA) equals `git rev-parse HEAD`:
    ```bash
-   sleep 5
+   HEAD_SHA="$(git rev-parse HEAD)"
    vercel ls --format json
    ```
-   The JSON output has a `deployments` array. Find the latest entry — its `url` field is the preview URL.
+   Confirm the deployment entry matches `$HEAD_SHA` before returning its `url`.
 
    If the CLI is not authenticated, tell the user to check the Vercel dashboard or the commit status checks on their git provider for the preview URL.
 

@@ -1,6 +1,7 @@
 ---
 name: refine-taste
-description: 'Bring a taste canvas closer to its source, one version at a time: each run compares every piece with the original, fixes what differs most, and saves it as v2, v3 … Comments on the canvas steer the next version. Use when asked to refine, improve, iterate on or remix a taste canvas in taste/.'
+description: 'Bring a taste canvas closer to its source, one version at a time: each run compares every piece with the original, fixes what differs most, and saves it as v2, v3 … Comments on the canvas steer the next version. Use when asked to refine, improve, or iterate on a taste canvas in taste/.'
+disable-model-invocation: true
 ---
 
 # Refine taste

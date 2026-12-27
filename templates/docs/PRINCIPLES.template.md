@@ -1,6 +1,6 @@
 # Product & UX Principles — <Project Name>
 
-Read this alongside [`DESIGN.md`](./DESIGN.md) before changing pages, flows, copy, or interaction design.
+Read this alongside `DESIGN.md` (if present) before changing pages, flows, copy, or interaction design.
 
 ## Product Purpose
 

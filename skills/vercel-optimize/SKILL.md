@@ -1,6 +1,7 @@
 ---
 name: vercel-optimize
 description: "Use for Vercel cost and performance optimization on deployed projects, especially Next.js, SvelteKit, Nuxt, and limited Astro apps. Collect Vercel metrics, usage, project config, and code scan results first; investigate only metric-backed candidates; produce ranked recommendations grounded in verified files and version-aware Vercel/framework docs. Trigger for Vercel bill reduction, slow or expensive routes, caching opportunities, Function Invocations, Build Minutes, Fast Data Transfer, Core Web Vitals, Bot Management, Fluid compute, or cost breakdown requests."
+disable-model-invocation: true
 metadata:
   version: "1.2.0"
 ---
@@ -62,14 +63,15 @@ RUN_DIR="$(mktemp -d -t vercel-optimize-XXXXXX)"
 
 ### 1. Collect, scan, and merge signals
 
-Run from the linked app directory or pass `--cwd` where a script supports it. Keep stdout JSON separate from stderr logs. Do not combine streams.
+Run from the linked app directory while invoking this skill's helper scripts via `$SKILL_DIR` so Vercel CLI commands read the app's `.vercel/` linkage. Keep stdout JSON separate from stderr logs. Do not combine streams.
 
 ```bash
-node scripts/collect-signals.mjs [projectId] > "$RUN_DIR/vercel-signals.json" 2> "$RUN_DIR/collect.stderr"
+SKILL_DIR="$(dirname "$(readlink -f "$HOME/.agents/skills/vercel-optimize/SKILL.md")")"
+node "$SKILL_DIR/scripts/collect-signals.mjs" [projectId] > "$RUN_DIR/vercel-signals.json" 2> "$RUN_DIR/collect.stderr"
 node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$RUN_DIR/vercel-signals.json"
 
-node scripts/scan-codebase.mjs <repo-root> > "$RUN_DIR/codebase.json"
-node scripts/merge-signals.mjs "$RUN_DIR/vercel-signals.json" "$RUN_DIR/codebase.json" --out "$RUN_DIR/signals.json"
+node "$SKILL_DIR/scripts/scan-codebase.mjs" <repo-root> > "$RUN_DIR/codebase.json"
+node "$SKILL_DIR/scripts/merge-signals.mjs" "$RUN_DIR/vercel-signals.json" "$RUN_DIR/codebase.json" --out "$RUN_DIR/signals.json"
 ```
 
 Collection details, schemas, metric IDs, and degradation behavior live in [references/data-collection.md](references/data-collection.md). The metric registry is [lib/queries.mjs](lib/queries.mjs); keep all queries on the shared 14-day window.
@@ -116,7 +118,7 @@ vercel link --yes --project <project-name-or-id> --cwd <app-dir>
 Do not silently fall back to code-only mode. If the user accepts a limited audit, rerun collection with:
 
 ```bash
-node scripts/collect-signals.mjs [projectId] --continue-without-observability > "$RUN_DIR/vercel-signals.json" 2> "$RUN_DIR/collect.stderr"
+node "$SKILL_DIR/scripts/collect-signals.mjs" [projectId] --continue-without-observability > "$RUN_DIR/vercel-signals.json" 2> "$RUN_DIR/collect.stderr"
 ```
 
 Then scan and merge again.
@@ -124,7 +126,7 @@ Then scan and merge again.
 ### 2. Gate candidates
 
 ```bash
-node scripts/gate-investigations.mjs "$RUN_DIR/signals.json" > "$RUN_DIR/gate.json"
+node "$SKILL_DIR/scripts/gate-investigations.mjs" "$RUN_DIR/signals.json" > "$RUN_DIR/gate.json"
 ```
 
 Output shape:
@@ -137,8 +139,8 @@ Output shape:
 Default budget is 6 code-scope candidates with a diversity guardrail. To expand:
 
 ```bash
-node scripts/gate-investigations.mjs "$RUN_DIR/signals.json" --max-candidates 12 > "$RUN_DIR/gate.json"
-node scripts/gate-investigations.mjs "$RUN_DIR/signals.json" --max-candidates all > "$RUN_DIR/gate.json"
+node "$SKILL_DIR/scripts/gate-investigations.mjs" "$RUN_DIR/signals.json" --max-candidates 12 > "$RUN_DIR/gate.json"
+node "$SKILL_DIR/scripts/gate-investigations.mjs" "$RUN_DIR/signals.json" --max-candidates all > "$RUN_DIR/gate.json"
 ```
 
 Generated candidate docs: [references/candidates.md](references/candidates.md).
@@ -148,7 +150,7 @@ Generated candidate docs: [references/candidates.md](references/candidates.md).
 Before deep-dive, run:
 
 ```bash
-node scripts/budget-summary.mjs "$RUN_DIR/gate.json" --format json > "$RUN_DIR/budget-summary.json"
+node "$SKILL_DIR/scripts/budget-summary.mjs" "$RUN_DIR/gate.json" --format json > "$RUN_DIR/budget-summary.json"
 ```
 
 If `shouldAsk` is false, continue.
@@ -164,9 +166,9 @@ Never put the long preview inside the question field. The preview and the questi
 ### 2.2 Deep-dive and reconcile
 
 ```bash
-node scripts/deep-dive.mjs "$RUN_DIR/signals.json" "$RUN_DIR/gate.json" --cwd <project-dir> > "$RUN_DIR/investigation-evidence.json"
+node "$SKILL_DIR/scripts/deep-dive.mjs" "$RUN_DIR/signals.json" "$RUN_DIR/gate.json" --cwd <project-dir> > "$RUN_DIR/investigation-evidence.json"
 
-node scripts/reconcile-candidates.mjs "$RUN_DIR/investigation-evidence.json" \
+node "$SKILL_DIR/scripts/reconcile-candidates.mjs" "$RUN_DIR/investigation-evidence.json" \
   --gate "$RUN_DIR/gate.json" \
   --out "$RUN_DIR/reconciled-investigation.json"
 ```
@@ -185,14 +187,14 @@ Reconciliation deterministically converts disproven candidates into observations
 List the work:
 
 ```bash
-node scripts/prepare-investigation-brief.mjs "$RUN_DIR/signals.json" "$RUN_DIR/reconciled-investigation.json" --list > "$RUN_DIR/briefs-manifest.json"
+node "$SKILL_DIR/scripts/prepare-investigation-brief.mjs" "$RUN_DIR/signals.json" "$RUN_DIR/reconciled-investigation.json" --list > "$RUN_DIR/briefs-manifest.json"
 ```
 
 Generate one brief for every entry in `briefs-manifest.json.briefs`. The `group` can be `toLaunch` or `platform`; do not generate only `toLaunch` briefs.
 
 ```bash
 mkdir -p "$RUN_DIR/briefs" "$RUN_DIR/sub-agent-outputs"
-node scripts/prepare-investigation-brief.mjs "$RUN_DIR/signals.json" "$RUN_DIR/reconciled-investigation.json" \
+node "$SKILL_DIR/scripts/prepare-investigation-brief.mjs" "$RUN_DIR/signals.json" "$RUN_DIR/reconciled-investigation.json" \
   --group <brief.group> --index <brief.index> --out "$RUN_DIR/briefs/<brief.group>-<brief.index>.md"
 ```
 
@@ -219,7 +221,7 @@ If a sub-agent reaches for repo-wide grep, the candidate is malformed; drop or a
 Save each raw investigation result in `$RUN_DIR/sub-agent-outputs/`, then collect:
 
 ```bash
-node scripts/collect-sub-agent-outputs.mjs \
+node "$SKILL_DIR/scripts/collect-sub-agent-outputs.mjs" \
   --manifest "$RUN_DIR/briefs-manifest.json" \
   --out "$RUN_DIR/recommendations.json" \
   "$RUN_DIR/sub-agent-outputs/"
@@ -230,7 +232,7 @@ The collector extracts JSON, prepends pre-resolved records, enforces manifest or
 ### 3. Verify recommendations
 
 ```bash
-node scripts/verify-and-regen.mjs "$RUN_DIR/recommendations.json" \
+node "$SKILL_DIR/scripts/verify-and-regen.mjs" "$RUN_DIR/recommendations.json" \
   --signals "$RUN_DIR/signals.json" \
   --repo-root <project-dir> \
   --out "$RUN_DIR/verify.json"
@@ -245,7 +247,7 @@ For each `regenPlan` entry, rerun the same brief with a `Previous attempt failed
 ### 4. Render report and final message
 
 ```bash
-node scripts/render-report.mjs "$RUN_DIR/verify.json" "$RUN_DIR/gate.json" "$RUN_DIR/signals.json" \
+node "$SKILL_DIR/scripts/render-report.mjs" "$RUN_DIR/verify.json" "$RUN_DIR/gate.json" "$RUN_DIR/signals.json" \
   --project <name> \
   --out "$RUN_DIR/report.md" \
   --message-out "$RUN_DIR/final-message.json"

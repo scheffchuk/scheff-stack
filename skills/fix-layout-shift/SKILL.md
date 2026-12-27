@@ -1,6 +1,6 @@
 ---
 name: fix-layout-shift
-description: Fix interfaces that move when they shouldn't, in one component or across a whole app — content that jumps when fonts, images, or data arrive, buttons that move right before you click them, text that jitters when a number updates, a label change that pushes its neighbors. Use for any layout shift, CLS, or jumpy content, even in a small snippet, and for flicker on load. For a whole app, it loads every page on a slow connection at mobile and desktop widths, records each shift with the elements that moved, fixes the cause instead of the symptom, and records a before/after video. For motion that feels wrong or drops frames use improve-animations.
+description: Diagnose and fix UI layout shift (CLS), load flicker, and jumpy content when fonts, images, banners, or numbers update, across a single component or whole app. For motion quality use improve-animations.
 ---
 
 # Fixing Layout Shift

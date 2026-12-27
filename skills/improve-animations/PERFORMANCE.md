@@ -2,7 +2,7 @@
 
 One of the six ways to use `improve-animations`. **Diagnoses first, and edits code only when asked to fix it.** Finds why an animation drops frames, and gets it back inside the frame budget.
 
-It does not pick easing or duration (that's `emil-design-eng`), judge whether the motion should exist (that's `remove`), or handle React Native's threads (that's `animate-expo`). The question here is never "does it look right?" but "does each frame finish in time?".
+It does not pick easing or duration (that's `emil-design-eng`) or judge whether the motion should exist (that's `remove`). The question here is never "does it look right?" but "does each frame finish in time?".
 
 ## Why This Matters
 

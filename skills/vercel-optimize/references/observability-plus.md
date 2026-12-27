@@ -100,7 +100,7 @@ For `no_traffic`, do not use this template. Tell the user the project has no mea
 
 If the user picks scanner-only mode:
 
-1. Re-run `node scripts/collect-signals.mjs [projectId] --continue-without-observability > "$RUN_DIR/vercel-signals.json" 2> "$RUN_DIR/collect.stderr"` if the current `signals.json` stopped at the fast blocker (`usageError=NOT_COLLECTED_OBSERVABILITY_BLOCKED` or `project=null`).
+1. Re-run `node "$SKILL_DIR/scripts/collect-signals.mjs" [projectId] --continue-without-observability > "$RUN_DIR/vercel-signals.json" 2> "$RUN_DIR/collect.stderr"` if the current `signals.json` stopped at the fast blocker (`usageError=NOT_COLLECTED_OBSERVABILITY_BLOCKED` or `project=null`).
 2. Run code scanners.
 3. Launch only traffic-independent findings.
 4. Render a clear data gap: per-route metric gates were skipped because Observability Plus data was unavailable.
