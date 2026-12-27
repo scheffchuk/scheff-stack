@@ -12,6 +12,7 @@ Read this alongside [`DESIGN.md`](./DESIGN.md) before changing pages, flows, cop
 2. **<Principle 2>** — <Concrete rule.>
 3. **<Principle 3>** — <Concrete rule.>
 4. **Accessible by default** — Semantic HTML, keyboard navigation, WCAG AA contrast, and `prefers-reduced-motion`.
+5. **Small typed helpers over tiny dependencies** — Prefer small, strictly typed, tested in-house utilities over single-purpose npm packages; keep battle-tested libraries for crypto, auth, and DB drivers.
 
 ## Anti-References
 

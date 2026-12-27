@@ -52,7 +52,7 @@ In **Flagship Mode**, copy and adapt from `scheff-stack/templates/`:
    - `guardrails/no-hot-path-allocations`: `"error"` inside functions in `**/*.hot.{ts,tsx}`
    - `eslint/no-restricted-imports`: `"error"` forbidding `*.server.*`, `**/server/**`, and Node built-ins from `*.client.*`, `src/components/**`, and `src/hooks/**` (unless explicitly named `*.server.tsx`)
 2. **Additional Anti-Slop Rules:** Consider adding `cloudflare/oxlint-config` (skip any rule requiring prose comments on type assertions so it does not conflict with `guardrails/no-prose-comments`).
-3. **Markdown Allowlist Gate:** Copy `templates/scripts/check-markdown-allowlist.mjs` to `scripts/check-markdown-allowlist.mjs` and add `"check:md": "node scripts/check-markdown-allowlist.mjs"` to `package.json` so agents cannot commit unsolicited `.md` files outside allowlisted docs.
+3. **Markdown Allowlist & `AGENTS.md` Budget Gate:** Copy `templates/scripts/check-markdown-allowlist.mjs` to `scripts/check-markdown-allowlist.mjs` and add `"check:md": "node scripts/check-markdown-allowlist.mjs"` to `package.json` so agents cannot commit unsolicited `.md` files outside allowlisted docs or bloat `AGENTS.md` past its line ceiling (default 120 lines; override with `--max-agents-lines <N>`).
 
 Run `rm -rf .next/types && pnpm verify` locally. Fix real correctness, boundary, comment, and accessibility errors caught by the new gate until `pnpm verify` exits `0`.
 
@@ -101,7 +101,7 @@ Read the actual codebase before writing—keep docs lean, reference real files/t
    - Schedule low-noise routines (only open a PR when verified changes exist and `pnpm verify` exits `0`; exit cleanly if nothing actionable):
      1. **Weekly dependency & hygiene sweep** (Sunday night, staggered by 30 min per repo): safe patch/minor updates + `pnpm audit` + `pnpm doctor` + `pnpm verify`.
      2. **Weekly security or UI smoke canary** (mid-week night): audit public backend handlers against `SECURITY.md` + auth tests, or run `agent-browser` smoke checks on core routes.
-     3. **Monthly doc & skill rot audit** (first Monday night): prune `AGENTS.md` rules now enforced by lint/types, fix stale references, and remove unsolicited markdown.
+     3. **Monthly doc & skill rot audit** (first Monday night): prune `AGENTS.md` rules now enforced by lint/types, fix stale references, remove unsolicited markdown, and turn recurring `fix:`/`revert:` commits into deterministic guardrails.
 
 ## Step 6 — Verify, Open PR & Confirm Green CI
 

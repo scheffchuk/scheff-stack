@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const DEFAULT_MAX_AGENTS_LINES = 120;
 
 const ALLOWED_EXACT = new Set([
   "README.md",
@@ -133,8 +137,20 @@ function listAddedFiles(baseRef, cwd) {
   return [...files].sort();
 }
 
+function checkAgentsLineBudget(cwd, maxLines) {
+  const agentsPath = join(cwd, "AGENTS.md");
+  if (!existsSync(agentsPath)) {
+    return { exists: false, lineCount: 0, exceeded: false };
+  }
+  const content = readFileSync(agentsPath, "utf8");
+  const lineCount =
+    content.length === 0 ? 0 : content.replace(/\r?\n$/, "").split(/\r?\n/).length;
+  return { exists: true, lineCount, exceeded: lineCount > maxLines };
+}
+
 const args = process.argv.slice(2);
 let explicitBase;
+let maxAgentsLines = DEFAULT_MAX_AGENTS_LINES;
 for (let i = 0; i < args.length; i += 1) {
   if (args[i] === "--base") {
     const next = args[i + 1];
@@ -143,6 +159,14 @@ for (let i = 0; i < args.length; i += 1) {
       process.exit(1);
     }
     explicitBase = next;
+    i += 1;
+  } else if (args[i] === "--max-agents-lines") {
+    const next = args[i + 1];
+    if (!next || !/^[1-9]\d*$/.test(next)) {
+      console.error("Invalid value for --max-agents-lines <positive-integer>.");
+      process.exit(1);
+    }
+    maxAgentsLines = Number.parseInt(next, 10);
     i += 1;
   } else {
     console.error(`Unknown argument: ${args[i]}`);
@@ -154,8 +178,11 @@ const repoRoot = resolveRepoRoot();
 const baseRef = resolveBaseRef(explicitBase, repoRoot);
 const addedFiles = listAddedFiles(baseRef, repoRoot);
 const violations = addedFiles.filter((filePath) => !isAllowedMarkdown(filePath));
+const agentsBudget = checkAgentsLineBudget(repoRoot, maxAgentsLines);
 
+let failed = false;
 if (violations.length > 0) {
+  failed = true;
   console.error("Unsolicited markdown files detected outside allowlist:");
   for (const filePath of violations) {
     console.error(`  - ${filePath}`);
@@ -163,9 +190,25 @@ if (violations.length > 0) {
   console.error(
     "Move intentional documentation under docs/ or remove stray agent notes before shipping.",
   );
+}
+
+if (agentsBudget.exceeded) {
+  failed = true;
+  console.error(
+    `AGENTS.md exceeds line budget (${agentsBudget.lineCount} > ${maxAgentsLines} lines).`,
+  );
+  console.error(
+    "Encode recurring rules as strict types, Oxlint rules, path boundaries, or tests instead of growing AGENTS.md.",
+  );
+}
+
+if (failed) {
   process.exit(1);
 }
 
+const agentsSummary = agentsBudget.exists
+  ? `; AGENTS.md ${agentsBudget.lineCount}/${maxAgentsLines} lines`
+  : "";
 console.log(
-  `Markdown allowlist clean (${addedFiles.length} added/untracked files checked${baseRef ? ` against ${baseRef}` : ""}).`,
+  `Markdown allowlist clean (${addedFiles.length} added/untracked files checked${baseRef ? ` against ${baseRef}` : ""}${agentsSummary}).`,
 );

@@ -9,6 +9,7 @@ These defaults apply across all repositories unless a repo-level `AGENTS.md`, `C
 - **Reach for determinism before prose:** When a thread exceeds 3 human nudges or a failure repeats, encode the fix as a strict type, lint rule, file-path boundary, or test first (and suggest running `/retro` to harden the agent environment). Only append to `AGENTS.md` or skills when a deterministic check is impossible.
 - **No prose code comments or unsolicited markdown:** Never write comments that explain code or justify shortcuts; only comments linking an external `https://` URL (upstream bug or spec) are permitted. Never commit stray `.md` notes outside repo-allowlisted docs.
 - **Lift boundaries into file names:** Follow repo path conventions (`*.server.ts`, `*.client.ts`, `*.hot.ts`, `src/hooks/**`) so runtime, security, and performance constraints are obvious from the path and mechanically enforced by lint.
+- **Prefer small in-house typed utilities:** Write small, strictly typed, tested helpers in-house instead of adding tiny single-purpose npm packages (keep battle-tested libraries for crypto, auth, and DB drivers).
 
 ## Autonomy & Escalation
 - Own tasks end-to-end. Do not stop for routine confirmations ("should I run tests?", "should I fix the lint error?").

@@ -42,6 +42,7 @@ Run the monthly doc and skill rot audit for <repo>:
    - Flag or convert any recurring prose rule that can be turned into a strict lint rule or path boundary.
    - Remove stale file paths, deleted symbol names, model-specific workarounds from older generations, and unsolicited .md files outside allowlisted docs.
 3. Check for newly accumulated prose code comments or lint-disable bypasses and remove them if safe.
-4. Run `pnpm verify` and confirm exit code 0.
-5. Open a concise cleanup PR only if meaningful rot was removed; otherwise report clean and exit without creating a PR.
+4. Inspect the past 30 days of `fix:` and `revert:` commits (`git log --since="30 days ago" -E --grep="^(fix|revert)|Revert" --oneline`); when a bug class repeats or bypassed existing checks, encode a concrete Oxlint rule, strict type, path boundary, or regression test so it cannot recur.
+5. Run `pnpm verify` and confirm exit code 0.
+6. Open a concise cleanup PR only if meaningful rot was removed or new guardrails were added; otherwise report clean and exit without creating a PR.
 ```
