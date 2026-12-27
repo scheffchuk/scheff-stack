@@ -24,9 +24,17 @@ TOTAL_STAGES=0
 
 _STAGE_INDEX=0
 ENV_FILE="${ENV_FILE:-.env}"
+_WIZ_TMP=""
 WRITTEN_ENV=()    # KEYs written to ENV_FILE this run
 WRITTEN_SECRET=() # secret NAMEs set this run
 SKIPPED=()        # things we couldn't do (e.g. gh missing)
+
+_wiz_cleanup() {
+  if [[ -n "${_WIZ_TMP:-}" && -e "$_WIZ_TMP" ]]; then
+    rm -f "$_WIZ_TMP"
+  fi
+}
+trap _wiz_cleanup EXIT INT TERM
 
 # _clear wipes the terminal so only the current step is on screen. No-op when
 # output isn't a terminal, so piped logs stay readable.
@@ -90,16 +98,18 @@ confirm() {
 }
 
 # _existing KEY: current value of KEY in ENV_FILE, if any, with write_env's single
-# quotes or a plain dotenv double-quoted value undone. Returns 1 when KEY isn't
-# saved, and 2 when it's saved but can't be decoded, so the caller asks again.
+# or double quotes undone. Returns 1 when KEY isn't saved, and 2 when it's saved
+# with escape sequences that can't be decoded safely, so the caller asks again.
 _existing() {
   [[ -f "$ENV_FILE" ]] || return 1
   local line value sq="'\\''"; line=$(grep -E "^${1}=" "$ENV_FILE" | tail -n1) || return 1
   value="${line#*=}"
-  if [[ "$value" == \'*\' ]]; then value="${value:1:${#value}-2}"; value="${value//"$sq"/\'}"
+  if [[ "$value" == \'*\' ]]; then
+    value="${value:1:${#value}-2}"
+    value="${value//"$sq"/\'}"
   elif [[ "$value" == \"*\" ]]; then
     value="${value:1:${#value}-2}"
-    [[ "$value" == *[\\\$\"]* ]] && return 2   # escapes, $ or ": can't decode safely; ask again
+    [[ "$value" == *[\\\"]* ]] && return 2
   fi
   printf '%s' "$value"
 }
@@ -146,17 +156,48 @@ ask_secret() {
   printf -v "$key" '%s' "$input"
 }
 
-# write_env KEY VALUE upserts KEY='VALUE' into ENV_FILE (replaces any existing
-# line) and sets $KEY. Idempotent. Creates ENV_FILE at mode 0600; writes through
-# a symlink and keeps an existing file's mode.
+# write_env KEY VALUE upserts KEY into ENV_FILE (replaces any existing line)
+# and sets $KEY. Idempotent. Refuses to write inside a git repo unless ENV_FILE
+# is gitignored (override with WIZARD_ALLOW_TRACKED_ENV=1). Uses single quotes
+# when VALUE has no apostrophe, or double quotes when VALUE has an apostrophe
+# without double quotes so Node util.parseEnv, dotenv, and Vite parse it intact.
 write_env() {
-  local key="$1" value="$2" tmp sq="'\\''"
+  local key="$1" value="$2" dir base rc=0 formatted
+  if [[ "$value" == *$'\n'* ]]; then
+    warn "refusing to write multiline value for $key into $ENV_FILE"
+    return 1
+  fi
+  dir="$(dirname "$ENV_FILE")"
+  base="$(basename "$ENV_FILE")"
+  if [[ "${WIZARD_ALLOW_TRACKED_ENV:-0}" != "1" ]] && command -v git >/dev/null 2>&1 && git -C "$dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    if ! git -C "$dir" check-ignore -q -- "$base"; then
+      warn "refusing to write secret $key to unignored file $ENV_FILE (add it to .gitignore first)"
+      return 1
+    fi
+  fi
+  if [[ "$value" != *"'"* ]]; then
+    formatted="${key}='${value}'"
+  elif [[ "$value" != *'"'* ]]; then
+    formatted="${key}=\"${value}\""
+  else
+    warn "value for $key contains both single and double quotes; escaping with double quotes (verify loader compatibility)"
+    local escaped="${value//\\/\\\\}"
+    escaped="${escaped//\"/\\\"}"
+    formatted="${key}=\"${escaped}\""
+  fi
   [[ -e "$ENV_FILE" ]] || (umask 077 && : > "$ENV_FILE")
-  tmp=$(mktemp)
-  grep -vE "^${key}=" "$ENV_FILE" > "$tmp" || true
-  printf "%s='%s'\n" "$key" "${value//\'/$sq}" >> "$tmp"
-  cat "$tmp" > "$ENV_FILE"
-  rm -f "$tmp"
+  _WIZ_TMP="$(umask 077 && mktemp "${dir}/.wizard-env.XXXXXX")"
+  grep -vE "^${key}=" "$ENV_FILE" > "$_WIZ_TMP" || rc=$?
+  if (( rc > 1 )); then
+    rm -f "$_WIZ_TMP"
+    _WIZ_TMP=""
+    warn "failed to read $ENV_FILE (grep exit $rc); left original file untouched"
+    return "$rc"
+  fi
+  printf '%s\n' "$formatted" >> "$_WIZ_TMP"
+  cat "$_WIZ_TMP" > "$ENV_FILE"
+  rm -f "$_WIZ_TMP"
+  _WIZ_TMP=""
   printf -v "$key" '%s' "$value"
   WRITTEN_ENV+=("$key")
   printf '  %s✓ wrote%s %s → %s\n' "$GREEN" "$RESET" "$key" "$ENV_FILE"

@@ -4,6 +4,7 @@ description: >-
   Rebuild website effects in your repo or Design with exact behavior and original
   code. Use when asked to remix, borrow, port, recreate, explain an effect, or
   /remix source into ours.
+disable-model-invocation: true
 metadata:
   visibility: exported
 ---
@@ -23,11 +24,7 @@ in the user's account once they sign in, so those runs still finish on one.
 Design is hosted at `https://design.agent-native.com`, the host the Design MCP
 connector uses (`/mcp`). If another Design URL you were given (a local
 server, a preview or Labs deployment) fails or returns 404, use the hosted one;
-an unreachable alternate does not make Design unavailable. Design is available
-through the authenticated Design MCP connector or any browser tab that runs
-page JavaScript, signed in or not. A missing connector is
-not enough to skip the board: open Design as **Put Design Beside The Chat**
-describes and use the page's WebMCP tools as `/visual-edit` describes.
+an unreachable alternate does not make Design unavailable. Design is available through the authenticated Design MCP connector or any browser tab that runs page JavaScript, signed in or not. If no Design connector or tab is reachable, use **Finish Without Design** and state why the board was skipped.
 
 ## Repo Mode: Run End To End
 
@@ -76,13 +73,7 @@ and the frame subagents in these steps:
 ## Design Mode: Choose On The Canvas
 
 Use the current canvas selection, or open the hosted editor at
-`https://design.agent-native.com`. Connect and place screens as
-`/visual-edit` does (WebMCP `open-visual-edit` in a page-capable browser,
-otherwise hosted Design MCP at `https://design.agent-native.com/mcp`). Design
-mode depends on the `visual-edit` skill for bridge, auth, and handoff rules:
-read it, and if it is not installed run
-`npx @agent-native/core@latest skills add visual-edit` first (repo mode does
-not need it). Never start a local Design server.
+`https://design.agent-native.com` when the hosted Design MCP (`https://design.agent-native.com/mcp`) is configured. If Design MCP is unavailable, fall back to repo mode and **Finish Without Design** rather than running unpinned package installs. Never start a local Design server.
 
 Ask only for a missing source or destination; a new site can be scaffolded in
 the user's stack. Infer style from the destination. If the prompt already
@@ -108,9 +99,8 @@ board. Call `open-visual-edit` with `target: "inline-browser"` (default)
 and `minimalUi: true`: layers stay hidden, the inspector appears after
 selecting an item, and the user can turn minimal UI off with the existing
 shortcut. System browser uses the local opener; desktop reuses
-`agentnative://open` through the existing open route. Read the visual-edit
-skill's launch contract: hosted calls return `launch.status: "host-required"`
-with browser and desktop URLs for the local host. Verify the installed protocol
+`agentnative://open` through the existing open route. Hosted calls return
+`launch.status: "host-required"` with browser and desktop URLs for the local host. Verify the installed protocol
 handler before dispatching the desktop URL. `"dispatched"` is an opener
 receipt, not proof that Design rendered. If `"desktop-not-detected"`,
 `"blocked"`, or `"failed"`, use `launch.browserUrl` and state the
@@ -305,7 +295,7 @@ Lab) can edit GSAP-style tracks and keyframes. It is optional; knobs come first.
 
 ## Finish On A Remix Board
 
-Open Design as `/visual-edit` does (same launch targets and links) and lay out
+Open Design using the hosted Design MCP or browser launch targets and lay out
 one board, left to right, at the same viewport size.
 
 A board needs no sign-in. Before the first launch, read

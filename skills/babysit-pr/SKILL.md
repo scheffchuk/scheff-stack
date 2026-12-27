@@ -10,7 +10,7 @@ description: Monitor a pull request through CI and review bots, fix verified iss
 Never write manual polling or `sleep` loops. Keep one watcher per PR:
 
 - **In T3 Code:** Handle current checks and comments first, then call `watch_pull_request` and end your turn. Call `unwatch_pull_request` before handing off, blocking, or asking the user a question.
-- **Outside T3 Code:** Run `scripts/pr-wait <pr> [--repo owner/name] [--until ready|green|any-change]` from this skill's directory (exit `0` = ready/merged, `1` = needs action, `2` = bad input/duplicate lock).
+- **Outside T3 Code:** Run `"$HOME/.agents/skills/babysit-pr/scripts/pr-wait" <pr-url-or-number> [--repo owner/name] [--until ready|green|any-change] [--gating-bots auto|none|greptile,macroscope]` **from the application checkout** (never `cd` into the skill directory, or repo auto-detection can pick `scheff-stack`). Exit `0` = ready/merged, `1` = needs action, `2` = bad input/duplicate lock.
 
 Rules while watching:
 - **Silent no-op wakeups:** If a wake requires no action, end your turn silently — never post "still waiting".

@@ -6,14 +6,18 @@
 # Usage:
 #   bash hitl-loop.template.sh
 #
+# Exit codes:
+#   0 = clean (bug did not reproduce)
+#   1 = reproduced (red)
+#   2 = invalid response
+#
 # Two helpers:
 #   step "<instruction>"          → show instruction, wait for Enter
 #   capture VAR "<question>"      → show question, read response into VAR
 #
-# At the end, captured values are printed as KEY=VALUE for the agent to parse.
-#
 # `capture` prints its value back to the terminal, where the agent reads it,
-# so capture observations, and leave signing in to the user as a `step`.
+# so capture sanitized observations only (never paste raw tokens or cookies),
+# and leave signing in to the user as a `step`.
 
 set -euo pipefail
 
@@ -33,12 +37,21 @@ capture() {
 
 step "Open the app at http://localhost:3000 and sign in."
 
-capture ERRORED "Click the 'Export' button. Did it throw an error? (y/n)"
+capture REPRODUCED "Click the 'Export' button. Did the bug reproduce? (y/n)"
 
-capture ERROR_MSG "Paste the error message (or 'none'):"
+capture ERROR_MSG "Paste the sanitized error summary (no tokens/cookies, or 'none'):"
 
 # --- edit above ---------------------------------------------------------
 
 printf '\n--- Captured ---\n'
-printf 'ERRORED=%s\n' "$ERRORED"
+printf 'REPRODUCED=%s\n' "$REPRODUCED"
 printf 'ERROR_MSG=%s\n' "$ERROR_MSG"
+
+case "${REPRODUCED,,}" in
+  y|yes) exit 1 ;;
+  n|no)  exit 0 ;;
+  *)
+    printf 'Invalid y/n verdict: %s\n' "$REPRODUCED" >&2
+    exit 2
+    ;;
+esac

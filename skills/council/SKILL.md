@@ -1,21 +1,27 @@
 ---
 name: council
-description: Run a parallel 3-provider read-only code review council (high reasoning effort) and loop until all delegates reach the target score. Trigger when the user says "council" or "council N".
+description: Run a parallel 3-provider read-only code review council (high reasoning effort); report-only by default, or loop fixes until all delegates reach target score N in `council N` mode. Trigger when the user says "council" or "council N".
+disable-model-invocation: true
 ---
 
 # Council
 
-Before starting a round, address outstanding PR comments, fix known issues, and run deterministic checks (`pnpm verify`).
+## Modes
+
+- **Audit / Review mode (default — `"council"` or `"council audit ..."`):** Strictly read-only. Do not edit files, commit, or mutate PR descriptions; verify delegate findings against the codebase and present a synthesized report with scores.
+- **Fix-and-Rerun mode (`"council N"` or explicit fix request):** Before starting round 1, address known issues and run deterministic checks (`pnpm verify`). Loop fixes between rounds until all delegates reach `N/10`.
 
 ## Delegates
 
-Spawn **three parallel read-only delegates** via `delegate_task` (`role: "review"`, no subagents) — one flagship model from each of three different providers at high reasoning effort, using the models configured in `AGENTS.md` or explicitly named by the user.
+Spawn **three parallel read-only delegates** via `delegate_task` (`role: "review"`, no subagents; outside T3 Code, use native read-only subagents) — one flagship model from each of three different providers at high reasoning effort, using the models configured in `AGENTS.md` or explicitly named by the user.
 
-For code reviews or `council N`, ask each delegate for a score out of 10 plus actionable findings:
-- Instruct delegates to find real bugs, broken callers, security/boundary issues, and mismatches with intent.
-- Instruct delegates to flag redundant or low-value tests for deletion, and only ask for a permanent test when naming a realistic regression that existing checks miss (do not deduct points for narrow fixes or UI polish backed by direct proof).
+Record `git status --porcelain` and `git rev-parse HEAD` before and after each read-only round to confirm no delegate mutated the working tree.
 
-## Running Rounds
+Ask each delegate for a score out of 10 plus actionable findings:
+- Find real bugs, broken callers, security/boundary issues, and mismatches with intent.
+- Flag redundant or low-value tests/code for deletion, and only ask for a permanent test when naming a realistic regression that existing checks miss (do not deduct points for narrow fixes or UI polish backed by direct proof).
+
+## Running Rounds (Fix-and-Rerun Mode)
 
 - **Wait before editing:** Verify each delegate's findings against the code as results arrive, but **do not edit files until all three delegates finish the round** so siblings never inspect a half-mutated working tree.
 - **Smallest fix & scope-creep circuit breaker:** Prefer deleting or narrowing code over adding helpers, caches, or options. Never add tests or abstractions just to chase nits or higher scores. Check `git diff --shortstat <base>` after fixes — if the PR starts growing meaningfully from review changes, stop immediately and check with the user.
@@ -23,7 +29,7 @@ For code reviews or `council N`, ask each delegate for a score out of 10 plus ac
 
 ## Reporting
 
-Report all round outcomes in the thread. If a PR is open, edit the PR description (never post a comment) to place this table directly above the final attribution line:
+Report all round outcomes in the thread. Only when editing a PR in fix-and-rerun mode (or explicitly asked), update the PR description (never post a comment) to place this table directly above the final attribution line:
 
 ```markdown
 ## Council review

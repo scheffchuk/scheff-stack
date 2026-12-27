@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const DEFAULT_MAX_AGENTS_LINES = 120;
+const ZERO_SHA = /^0+$/;
 
 const ALLOWED_EXACT = new Set([
   "README.md",
   "AGENTS.md",
   "CLAUDE.md",
+  "CODING_STANDARDS.md",
+  "GLOSSARY.md",
   "PRINCIPLES.md",
   "PRODUCT.md",
   "DESIGN.md",
@@ -18,12 +21,17 @@ const ALLOWED_EXACT = new Set([
   "LICENSE.md",
 ]);
 
-const ALLOWED_PREFIXES = ["docs/", ".github/", "skills/"];
+const DEFAULT_ALLOWED_PREFIXES = [
+  "docs/",
+  ".github/",
+  "skills/",
+  ".agents/skills/",
+];
 
-function isAllowedMarkdown(filePath) {
+function isAllowedMarkdown(filePath, allowedPrefixes) {
   if (!/\.mdx?$/i.test(filePath)) return true;
   if (ALLOWED_EXACT.has(filePath)) return true;
-  return ALLOWED_PREFIXES.some((prefix) => filePath.startsWith(prefix));
+  return allowedPrefixes.some((prefix) => filePath.startsWith(prefix));
 }
 
 function git(args, cwd) {
@@ -42,6 +50,10 @@ function refExists(ref, cwd) {
   }
 }
 
+function revParse(ref, cwd) {
+  return git(["rev-parse", `${ref}^{commit}`], cwd).trim();
+}
+
 function hasMergeBase(baseRef, cwd) {
   try {
     execFileSync("git", ["merge-base", baseRef, "HEAD"], {
@@ -51,6 +63,17 @@ function hasMergeBase(baseRef, cwd) {
     return true;
   } catch {
     return false;
+  }
+}
+
+function resolveOriginHead(cwd) {
+  try {
+    return git(
+      ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"],
+      cwd,
+    ).trim();
+  } catch {
+    return null;
   }
 }
 
@@ -71,22 +94,54 @@ function resolveBaseRef(explicitBase, cwd) {
     return explicitBase;
   }
 
-  const candidates = [];
   if (process.env.GITHUB_BASE_REF) {
-    candidates.push(
+    const prCandidates = [
       `origin/${process.env.GITHUB_BASE_REF}`,
       process.env.GITHUB_BASE_REF,
+    ];
+    for (const candidate of prCandidates) {
+      if (refExists(candidate, cwd) && hasMergeBase(candidate, cwd)) {
+        return candidate;
+      }
+    }
+    console.error(
+      `Could not resolve PR target branch GITHUB_BASE_REF="${process.env.GITHUB_BASE_REF}". Configure actions/checkout with fetch-depth: 0.`,
     );
+    process.exit(1);
   }
+
+  const beforeSha = process.env.GITHUB_EVENT_BEFORE;
+  if (
+    beforeSha &&
+    !ZERO_SHA.test(beforeSha) &&
+    refExists(beforeSha, cwd) &&
+    hasMergeBase(beforeSha, cwd)
+  ) {
+    return beforeSha;
+  }
+
+  const candidates = [];
+  const originHead = resolveOriginHead(cwd);
+  if (originHead) candidates.push(originHead);
   candidates.push("origin/main", "origin/master", "main", "master");
 
+  const headSha = refExists("HEAD", cwd) ? revParse("HEAD", cwd) : null;
   for (const candidate of candidates) {
     if (refExists(candidate, cwd) && hasMergeBase(candidate, cwd)) {
+      if (headSha && revParse(candidate, cwd) === headSha) {
+        if (refExists("HEAD~1", cwd)) {
+          return "HEAD~1";
+        }
+        return candidate;
+      }
       return candidate;
     }
   }
 
-  if (process.env.CI || process.env.GITHUB_BASE_REF) {
+  if (process.env.CI) {
+    if (refExists("HEAD~1", cwd)) {
+      return "HEAD~1";
+    }
     console.error(
       "Could not resolve a merge-base ref in CI. Configure actions/checkout with fetch-depth: 0 or pass --base <ref>.",
     );
@@ -114,7 +169,9 @@ function listAddedFiles(baseRef, cwd) {
       cwd,
     );
     for (const filePath of parseNullDelimited(out)) {
-      files.add(filePath);
+      if (existsSync(join(cwd, filePath))) {
+        files.add(filePath);
+      }
     }
   }
 
@@ -123,7 +180,9 @@ function listAddedFiles(baseRef, cwd) {
     cwd,
   );
   for (const filePath of parseNullDelimited(staged)) {
-    files.add(filePath);
+    if (existsSync(join(cwd, filePath))) {
+      files.add(filePath);
+    }
   }
 
   const untracked = git(
@@ -131,26 +190,41 @@ function listAddedFiles(baseRef, cwd) {
     cwd,
   );
   for (const filePath of parseNullDelimited(untracked)) {
-    files.add(filePath);
+    if (existsSync(join(cwd, filePath))) {
+      files.add(filePath);
+    }
   }
 
   return [...files].sort();
 }
 
-function checkAgentsLineBudget(cwd, maxLines) {
-  const agentsPath = join(cwd, "AGENTS.md");
-  if (!existsSync(agentsPath)) {
-    return { exists: false, lineCount: 0, exceeded: false };
+function checkInstructionBudgets(cwd, maxLines) {
+  const results = [];
+  for (const fileName of ["AGENTS.md", "CLAUDE.md"]) {
+    const filePath = join(cwd, fileName);
+    if (!existsSync(filePath)) continue;
+    if (fileName === "CLAUDE.md" && lstatSync(filePath).isSymbolicLink()) {
+      continue;
+    }
+    const content = readFileSync(filePath, "utf8");
+    const lineCount =
+      content.length === 0
+        ? 0
+        : content.replace(/\r?\n$/, "").split(/\r?\n/).length;
+    results.push({
+      fileName,
+      lineCount,
+      exceeded: lineCount > maxLines,
+    });
   }
-  const content = readFileSync(agentsPath, "utf8");
-  const lineCount =
-    content.length === 0 ? 0 : content.replace(/\r?\n$/, "").split(/\r?\n/).length;
-  return { exists: true, lineCount, exceeded: lineCount > maxLines };
+  return results;
 }
 
 const args = process.argv.slice(2);
 let explicitBase;
 let maxAgentsLines = DEFAULT_MAX_AGENTS_LINES;
+const allowedPrefixes = [...DEFAULT_ALLOWED_PREFIXES];
+
 for (let i = 0; i < args.length; i += 1) {
   if (args[i] === "--base") {
     const next = args[i + 1];
@@ -168,6 +242,14 @@ for (let i = 0; i < args.length; i += 1) {
     }
     maxAgentsLines = Number.parseInt(next, 10);
     i += 1;
+  } else if (args[i] === "--allow") {
+    const next = args[i + 1];
+    if (!next || next.startsWith("--")) {
+      console.error("Missing value for --allow <prefix>.");
+      process.exit(1);
+    }
+    allowedPrefixes.push(next.endsWith("/") ? next : `${next}/`);
+    i += 1;
   } else {
     console.error(`Unknown argument: ${args[i]}`);
     process.exit(1);
@@ -177,8 +259,10 @@ for (let i = 0; i < args.length; i += 1) {
 const repoRoot = resolveRepoRoot();
 const baseRef = resolveBaseRef(explicitBase, repoRoot);
 const addedFiles = listAddedFiles(baseRef, repoRoot);
-const violations = addedFiles.filter((filePath) => !isAllowedMarkdown(filePath));
-const agentsBudget = checkAgentsLineBudget(repoRoot, maxAgentsLines);
+const violations = addedFiles.filter(
+  (filePath) => !isAllowedMarkdown(filePath, allowedPrefixes),
+);
+const budgets = checkInstructionBudgets(repoRoot, maxAgentsLines);
 
 let failed = false;
 if (violations.length > 0) {
@@ -192,23 +276,26 @@ if (violations.length > 0) {
   );
 }
 
-if (agentsBudget.exceeded) {
-  failed = true;
-  console.error(
-    `AGENTS.md exceeds line budget (${agentsBudget.lineCount} > ${maxAgentsLines} lines).`,
-  );
-  console.error(
-    "Encode recurring rules as strict types, Oxlint rules, path boundaries, or tests instead of growing AGENTS.md.",
-  );
+for (const budget of budgets) {
+  if (budget.exceeded) {
+    failed = true;
+    console.error(
+      `${budget.fileName} exceeds line budget (${budget.lineCount} > ${maxAgentsLines} lines).`,
+    );
+    console.error(
+      "Encode recurring rules as strict types, Oxlint rules, path boundaries, or tests instead of growing instruction files.",
+    );
+  }
 }
 
 if (failed) {
   process.exit(1);
 }
 
-const agentsSummary = agentsBudget.exists
-  ? `; AGENTS.md ${agentsBudget.lineCount}/${maxAgentsLines} lines`
-  : "";
+const budgetSummary =
+  budgets.length > 0
+    ? `; ${budgets.map((b) => `${b.fileName} ${b.lineCount}/${maxAgentsLines} lines`).join(", ")}`
+    : "";
 console.log(
-  `Markdown allowlist clean (${addedFiles.length} added/untracked files checked${baseRef ? ` against ${baseRef}` : ""}${agentsSummary}).`,
+  `Markdown allowlist clean (${addedFiles.length} added/untracked files checked${baseRef ? ` against ${baseRef}` : ""}${budgetSummary}).`,
 );

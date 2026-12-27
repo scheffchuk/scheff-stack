@@ -16,14 +16,14 @@ Run these 5 gates in order to take a change from local code to a green, review-r
 
 1. Run `pnpm verify` (or the repo's full `typecheck`, `lint`, `test`, and `build` chain). Must exit `0` with zero warnings (`oxlint --deny-warnings`).
 2. If the repo has a `doctor` script (`react-doctor`), run it and resolve any error-level findings introduced by your diff.
-3. Check for unsolicited markdown: run `pnpm check:md` if present; otherwise inspect `git diff --name-only --no-renames --diff-filter=A <base>...HEAD` and `git ls-files --others --exclude-standard`, removing any stray `.md`/`.mdx` outside allowlisted docs (`README.md`, `AGENTS.md`, `CLAUDE.md`, `PRINCIPLES.md`, `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE.md`, `docs/**`, `.github/**`, `skills/**`).
-4. Fix all Gate 1 failures before starting Gate 2.
+3. Run the repo's markdown allowlist check (`pnpm check:md`) and lint-disable check (`pnpm check:lint-disable`) if present; otherwise verify no unsolicited `.md`/`.mdx` files or raw `(eslint|oxlint)-disable` directives were added.
+4. Commit your candidate changes on the task branch (or confirm `git status` is clean) before Gate 2 so reviewers see the exact candidate SHA rather than missing staged/unstaged edits. Fix all Gate 1 failures before starting Gate 2.
 
 ## Gate 2 — Two-Axis Adversarial Review-Fix Loop (Binary Bar)
 
-Spawn **two parallel fresh-context read-only reviewers** (`delegate_task` with `role: "review"`, no subagents — cross-provider per `AGENTS.md` when available) so neither axis masks the other.
+Spawn **two parallel fresh-context read-only reviewers** (`delegate_task` with `role: "review"`, no subagents — cross-provider per `AGENTS.md` when available; outside T3 Code, use native read-only subagents) so neither axis masks the other. Record `git rev-parse HEAD` and `git status --porcelain` before and after each round to confirm reviewers left the working tree untouched.
 
-Provide both reviewers the complete diff (`git diff <base>...HEAD`), commit list (`git log <base>..HEAD --oneline`), any untracked files, and Gate 1 check results. Ask both to assign stable finding IDs (`S1`, `S2` for Standards; `P1`, `P2` for Spec).
+Provide both reviewers the complete diff (`git diff <base>...HEAD`), commit list (`git log <base>..HEAD --oneline`), and Gate 1 check results. Ask both to assign stable finding IDs (`S1`, `S2` for Standards; `P1`, `P2` for Spec).
 
 ### Axis 1 — Standards Reviewer
 
@@ -73,12 +73,12 @@ If the PR changes rendered UI, layout, styling, or user flows:
 
 *(Skip Gate 3 for pure backend/config/docs PRs and state `N/A — no UI changes` in the PR.)*
 
-## Gate 4 — File or Update PR (`file-pr`)
+## Gate 4 — Pre-Push Secret Check & File/Update PR (`file-pr`)
 
-Clean up any temporary scratch files or deleted repro scripts, rebase onto the latest fetched base branch if needed, push, and invoke **`file-pr`** to open a real (non-draft) PR — or update the existing PR — with problem-first framing, Merge Danger, verification/visual proof, review sign-off, secret scrub, and model attribution.
+Clean up any temporary scratch files or deleted repro scripts, rebase onto the latest fetched base branch if needed (re-running Gate 1—and a quick delta re-check if conflict resolution changed logic—after any rebase), run a pre-push secret scan on outgoing commits (`gitleaks detect --no-banner` when installed, or inspect `git diff <base>...HEAD` for keys/tokens/credentials), push, and invoke **`file-pr`** to open a real (non-draft) PR — or update the existing PR — with problem-first framing, Merge Danger, verification/visual proof, review sign-off, secret scrub, and model attribution.
 
 ## Gate 5 — Babysit to Ready & Hand Off (`babysit-pr`)
 
 Invoke **`babysit-pr`** to monitor CI and review bots until the PR is green, up to date with base (`git fetch`), mergeable, not draft/`WIP:`, auto-merge is off, and all gating bot/human requests are resolved. Enforce **WIP on pushback** immediately if the user questions or pushes back on the PR.
 
-Once ready, stop watching (`unwatch_pull_request`) and hand off with: clickable PR link, head SHA, readiness state, proof, review outcome, Merge Danger summary, and explicit confirmation that the PR is open and unmerged.
+Once ready, stop watching (`unwatch_pull_request` when in T3 Code) and hand off with: clickable PR link, head SHA, readiness state, proof, review outcome, Merge Danger summary, and explicit confirmation that the PR is open and unmerged.

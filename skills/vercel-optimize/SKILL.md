@@ -1,6 +1,7 @@
 ---
 name: vercel-optimize
 description: "Use for Vercel cost and performance optimization on deployed projects, especially Next.js, SvelteKit, Nuxt, and limited Astro apps. Collect Vercel metrics, usage, project config, and code scan results first; investigate only metric-backed candidates; produce ranked recommendations grounded in verified files and version-aware Vercel/framework docs. Trigger for Vercel bill reduction, slow or expensive routes, caching opportunities, Function Invocations, Build Minutes, Fast Data Transfer, Core Web Vitals, Bot Management, Fluid compute, or cost breakdown requests."
+disable-model-invocation: true
 metadata:
   version: "1.2.0"
 ---
@@ -62,14 +63,15 @@ RUN_DIR="$(mktemp -d -t vercel-optimize-XXXXXX)"
 
 ### 1. Collect, scan, and merge signals
 
-Run from the linked app directory or pass `--cwd` where a script supports it. Keep stdout JSON separate from stderr logs. Do not combine streams.
+Run from the linked app directory while invoking this skill's helper scripts via `$SKILL_DIR` so Vercel CLI commands read the app's `.vercel/` linkage. Keep stdout JSON separate from stderr logs. Do not combine streams.
 
 ```bash
-node scripts/collect-signals.mjs [projectId] > "$RUN_DIR/vercel-signals.json" 2> "$RUN_DIR/collect.stderr"
+SKILL_DIR="$(dirname "$(readlink -f "$HOME/.agents/skills/vercel-optimize/SKILL.md")")"
+node "$SKILL_DIR/scripts/collect-signals.mjs" [projectId] > "$RUN_DIR/vercel-signals.json" 2> "$RUN_DIR/collect.stderr"
 node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$RUN_DIR/vercel-signals.json"
 
-node scripts/scan-codebase.mjs <repo-root> > "$RUN_DIR/codebase.json"
-node scripts/merge-signals.mjs "$RUN_DIR/vercel-signals.json" "$RUN_DIR/codebase.json" --out "$RUN_DIR/signals.json"
+node "$SKILL_DIR/scripts/scan-codebase.mjs" <repo-root> > "$RUN_DIR/codebase.json"
+node "$SKILL_DIR/scripts/merge-signals.mjs" "$RUN_DIR/vercel-signals.json" "$RUN_DIR/codebase.json" --out "$RUN_DIR/signals.json"
 ```
 
 Collection details, schemas, metric IDs, and degradation behavior live in [references/data-collection.md](references/data-collection.md). The metric registry is [lib/queries.mjs](lib/queries.mjs); keep all queries on the shared 14-day window.
