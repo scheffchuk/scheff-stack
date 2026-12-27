@@ -1,0 +1,4 @@
+interface:
+  display_name: "Takeover"
+  short_description: "Finish an existing PR, branch, or thread while preserving contributor credit"
+  default_prompt: "Use $takeover to inherit this PR, branch, or thread, modernize it, verify the fix, and preserve contributor credit."

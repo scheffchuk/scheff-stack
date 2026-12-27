@@ -9,7 +9,7 @@ scheff-stack/
 ├── install.sh                               # Idempotent symlink installer (--check to verify)
 ├── global/
 │   └── AGENTS.md                            # Global operating rules (~/.agents, ~/.codex, ~/.claude, ~/.gemini)
-├── skills/                                  # All 36 global skills (including autonomous-repo-setup & ship-pr)
+├── skills/                                  # All 44 global skills (PR/thread lifecycle, autonomous-repo-setup, UI/design, Vercel)
 ├── templates/
 │   ├── github/
 │   │   ├── ci-nextjs.yml                    # Blocking pnpm verify CI for Next.js (+ Convex placeholder)
@@ -42,5 +42,6 @@ cd ~/dev/scheff-stack
 1. **2+1 Project Cap:** At most 2 active flagship repos + 1 playground pinned in T3 Code; archive everything else.
 2. **Codebase as Memory (3-Turn Ceiling):** If a feature thread takes more than 3 human nudges or a failure repeats, run `/retro` and encode the fix deterministically (type, lint rule, path boundary, or test) instead of appending prose to `AGENTS.md`.
 3. **Two-Tier Rigidity (Playground vs. Flagship):** Keep Playgrounds loose (local `pnpm verify`, skip GitHub Actions CI & routines); harden Flagships with blocking CI, blocking `react-doctor`, `oxlint --deny-warnings`, URL-only code comments, path-enforced boundaries, markdown allowlist checks, and monthly doc/skill rot sweeps.
-4. **Ship via `ship-pr`:** Non-trivial PRs run deterministic verify + markdown allowlist → two-axis fresh-context adversarial review loop (`Standards` + `Spec` to 0 blocking, max 3 rounds) → `agent-browser` visual proof → executive PR summary with Merge Danger (door + blast radius) for 1-click human merge.
-5. **Bootstrap via `autonomous-repo-setup`:** Open any new or promoted repo and run `autonomous-repo-setup` in `playground` or `flagship` mode.
+4. **Ship via `ship-pr` (Full Stop) or `full-send`:** Non-trivial PRs run deterministic verify + markdown allowlist → two-axis fresh-context adversarial review loop (`Standards` + `Spec` to 0 blocking with diff-growth circuit breaker & temp-proof vs. permanent-test bar) → `agent-browser` visual proof → `file-pr` (problem-first summary + Merge Danger + secret scrub) → `babysit-pr` (event-driven CI/bot watching + WIP-on-pushback) ready for 1-click human merge. Use explicit `full-send` only when unattended merge is desired and allowed by repo rules.
+5. **Composable PR & Thread Lifecycle:** Use `file-pr`, `leaving-pr-comments`, `babysit-pr` (+ `scripts/pr-wait`), `modernize`, `catch-up`, `takeover`, and `council` standalone or composed from `ship-pr` / `full-send`.
+6. **Bootstrap via `autonomous-repo-setup`:** Open any new or promoted repo and run `autonomous-repo-setup` in `playground` or `flagship` mode.

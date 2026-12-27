@@ -15,7 +15,9 @@ These defaults apply across all repositories unless a repo-level `AGENTS.md`, `C
 - Escalate early and concisely only when a product decision, destructive action, or security boundary is genuinely ambiguous.
 - Respect `PRINCIPLES.md`, `DESIGN.md`, and `SECURITY.md` whenever present in a repository.
 
-## PRs, Artifacts & Hygiene
-- For any non-trivial PR, follow the chained **`ship-pr`** skill (`pnpm verify` + `doctor` + markdown check → two-axis fresh-context adversarial review loop (`Standards` + `Spec` to 0 blocking, max 3 rounds) → `agent-browser` before/after visual proof for UI changes → executive PR summary with Merge Danger and exact verification evidence).
+## PRs, Lifecycle & Hygiene
+- **Default PR shipping (`ship-pr` / "full stop"):** For non-trivial PRs, run `ship-pr` (`pnpm verify` + `doctor` + `check:md` → two-axis fresh-context review loop with scope-creep guard → `agent-browser` visual proof → `file-pr` → `babysit-pr` to green without merging). Only merge unattended when explicitly told `"full send"` (`full-send`) and permitted by repo rules.
+- **Composable PR & thread skills:** Use `file-pr` (problem-first PRs + Merge Danger), `leaving-pr-comments` (all agent-authored GitHub comments), `babysit-pr` (CI/bot watching + WIP-on-pushback), `modernize` (rebase ideas not just branches), `catch-up` (drop/settle or modernize + ELI5), `takeover` (inherit PR/thread + preserve credit), and `council` (3-provider parallel review).
+- **Personal defaults (override in repo `AGENTS.md`):** Never auto-merge feature PRs on Flagship repos (`whimsy-supply`, `echo-caption-oss`). For cross-provider reviews (`ship-pr` / `council`), pick distinct flagship providers at high reasoning effort (Anthropic, OpenAI, Google) from `orchestrator_capabilities` when available.
 - When onboarding a new repo or promoting a playground to active flagship, run the **`autonomous-repo-setup`** skill in the matching tier (`playground` vs `flagship`).
 - Keep diffs scoped, delete dead code left behind by refactors, and do not leave untracked scratch files or stale worktrees behind.

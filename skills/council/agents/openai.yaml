@@ -1,0 +1,4 @@
+interface:
+  display_name: "Council"
+  short_description: "Run a 3-provider parallel code review council to convergence"
+  default_prompt: "Use $council to review this change across three providers and loop until they agree."
