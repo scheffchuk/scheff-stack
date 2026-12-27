@@ -9,9 +9,7 @@ scheff-stack/
 ├── install.sh                       # Idempotent symlink installer (--check to verify)
 ├── global/
 │   └── AGENTS.md                    # Global operating rules (~/.agents, ~/.codex, ~/.claude, ~/.gemini)
-├── skills/
-│   ├── autonomous-repo-setup/       # 6-step repo onboarding (pnpm verify, CI, docs, MCPs, routines)
-│   └── ship-pr/                     # 4-gate PR chain (verify -> adversarial review loop -> visual proof -> PR)
+├── skills/                          # All 164 global skills (including autonomous-repo-setup & ship-pr)
 ├── templates/
 │   ├── github/
 │   │   ├── ci-nextjs.yml            # Blocking pnpm verify CI for Next.js (+ Convex placeholder)
@@ -28,11 +26,11 @@ scheff-stack/
 ## Quick Start (Local Machine or New Cloud VPS)
 
 ```bash
-./install.sh          # Symlink global/AGENTS.md and skills/* into ~/.agents, ~/.codex, ~/.claude, ~/.gemini
+git clone https://github.com/scheffchuk/scheff-stack.git ~/dev/scheff-stack
+cd ~/dev/scheff-stack
+./install.sh          # Symlink global/AGENTS.md and all skills/* into ~/.agents, ~/.codex, ~/.claude, ~/.gemini
 ./install.sh --check  # Verify all symlinks point cleanly into this repo
 ```
-
-`install.sh` only manages `AGENTS.md` and the custom skills inside `skills/`—it leaves all third-party skills in `~/.agents/skills/` untouched.
 
 ## Core Operating Boundaries
 
