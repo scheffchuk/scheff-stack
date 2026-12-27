@@ -1,7 +1,6 @@
 ---
 name: takeover
-description: Take over and finish someone else's PR, branch, or agent thread while preserving original contributor credit and verifying end-to-end. Trigger when the user asks to "take over" a PR, branch, or thread.
-disable-model-invocation: true
+description: Finish someone else's PR, branch, or thread while preserving original contributor credit and verifying end-to-end. Trigger when asked to "take over" a PR, branch, or thread.
 ---
 
 # Takeover

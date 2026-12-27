@@ -9,20 +9,20 @@ scheff-stack/
 ├── README.md                    # Boundaries, skill index, quick start
 ├── install.sh                   # Idempotent symlink installer (--check, --force)
 ├── global/
-│   └── AGENTS.md                # Core operating principles (~25 lines)
-└── skills/                      # 14 lightweight markdown skills (zero vendored packs)
-    ├── ship-pr/                 # Full-stop PR chain (verify -> 2-axis review -> visual proof -> file -> babysit)
-    ├── full-send/               # Explicit opt-in unattended merge (user-only)
+│   └── AGENTS.md                # Core operating principles (~26 lines)
+└── skills/                      # 14 pure markdown skills (plain-text triggers, zero vendored packs)
+    ├── full-stop/               # End-to-end PR shipping without merging (verify -> 2-axis review -> visual proof -> file-pr -> babysit-pr)
+    ├── full-send/               # Explicit opt-in unattended shipping through merge
     ├── file-pr/                 # Problem-first PRs, Merge Danger, explanatory proof, secret scrub
     ├── babysit-pr/              # Watch CI & bots, fix verified issues, WIP-on-pushback
     ├── modernize/               # Check base drift (MODERNIZE / REWORK / CLOSE) & rebase
     ├── catch-up/                # Re-enter stale threads: DROP + settle or CONTINUE + 15-sec ELI5
     ├── takeover/                # Finish someone else's PR/branch/thread, preserve credit
     ├── council/                 # 3-provider parallel read-only audit or N/10 fix loop
-    ├── repo-setup/              # Playground vs. Flagship onboarding (verify, strict Oxlint, CI, docs, routines)
+    ├── repo-setup/              # Playground vs. Flagship onboarding (verify, strict Oxlint, CI, docs, MCPs, routines)
     ├── diagnosing-bugs/         # Repro-first root-cause debugging (+ explain-before-fixing mode)
-    ├── grilling/                # Design-tree stress-test interview
-    ├── retro/                   # Turn repeat mistakes into deterministic checks or sharper skills
+    ├── grilling/                # Design-tree stress-test ending in an outcome spec
+    ├── retro/                   # Turn repeat mistakes into verified deterministic checks or sharper skills
     ├── writing-for-agents/      # Authoring & pruning skills and AGENTS.md
     └── agent-browser/           # CLI discovery stub for browser verification
 ```
@@ -40,26 +40,26 @@ cd ~/dev/scheff-stack
 
 ## Skills
 
-| Skill | Invocation | What It Does |
+| Skill | Say | What It Does |
 | :--- | :--- | :--- |
-| `ship-pr` | Auto / `"ship this PR"` | End-to-end full-stop shipping: `pnpm verify`, 2-axis review loop, browser proof, `file-pr`, `babysit-pr` (never merges). |
-| `full-send` | User-only (`"full send"`) | Unattended end-to-end shipping through merge when permitted by repo `AGENTS.md`. |
-| `file-pr` | Auto / `"file a PR"` | Concise problem-first PR with Merge Danger, explanatory visual/proof, secret scrub, and model attribution. |
-| `babysit-pr` | Auto / `"babysit"` | Monitors CI & review bots (`watch_pull_request` in T3 Code, `gh` fallback), enforces WIP-on-pushback. |
-| `modernize` | Auto / `"modernize"` | Checks base drift for conceptual conflicts (`MODERNIZE` / `REWORK` / `CLOSE`) before rebasing. |
-| `catch-up` | User-only (`/catch-up`) | Read-only 15-second ELI5 (`DROP` or `CONTINUE`) for stale threads; cleans up/settles only when approved. |
-| `takeover` | User-only (`/takeover`) | Finishes someone else's PR, branch, or thread while preserving original contributor credit. |
-| `council` | User-only (`/council`) | Parallel 3-provider review audit (read-only by default, or loop to target score `N/10`). |
-| `repo-setup` | User-only (`/repo-setup`) | Configures Playground vs. Flagship repos natively (`pnpm verify`, strict Oxlint, blocking CI, docs, MCPs, weekly sweep). |
-| `diagnosing-bugs` | Auto / `"debug this"` | Tight repro-first diagnosis loop with optional explain-before-fixing mode. |
-| `grilling` | Auto / `"grill me"` | Relentless design-tree interview to resolve requirements before coding. |
-| `retro` | User-only (`/retro`) | Session retrospective pushing repeat issues down to deterministic checks or tighter skills. |
-| `writing-for-agents` | Auto / skill edits | Discipline for writing and pruning skills and `AGENTS.md`. |
-| `agent-browser` | Auto / UI checks | Discovery stub for `agent-browser` CLI verification. |
+| `full-stop` | `"full stop"`, `"ship this PR"` | End-to-end PR shipping without merging: `pnpm verify`, 2-axis review loop, browser proof, `file-pr`, `babysit-pr`. |
+| `full-send` | `"full send"` *(explicit only)* | Unattended end-to-end shipping through merge when permitted by repo `AGENTS.md`. |
+| `file-pr` | `"file a PR"` | Concise (≤40-line) problem-first PR with Merge Danger, explanatory visual/proof, secret scrub, and model attribution. |
+| `babysit-pr` | `"babysit"` | Monitors CI & review bots (`watch_pull_request` in T3 Code, `gh` + inline threads fallback), enforces WIP-on-pushback. |
+| `modernize` | `"modernize"` | Checks base drift for conceptual conflicts (`MODERNIZE` / `REWORK` / `CLOSE`) before rebasing. |
+| `catch-up` | `"catch up"` | Read-only 15-second ELI5 (`DROP` or `CONTINUE`) for stale threads; cleans up/settles only when approved. |
+| `takeover` | `"take over"` | Finishes someone else's PR, branch, or thread while preserving original contributor credit. |
+| `council` | `"council"` / `"council 9"` | Parallel 3-provider review audit (read-only by default, or loop to target score `N/10`). |
+| `repo-setup` | `"set up this repo"` | Configures Playground vs. Flagship repos natively (`pnpm verify`, strict Oxlint, `knip`, blocking CI, 4 living docs, MCPs, weekly sweep). |
+| `diagnosing-bugs` | `"debug this"` / `"explain then fix"` | Tight repro-first diagnosis loop with optional explain-before-fixing mode. |
+| `grilling` | `"grill me"` | Relentless design-tree interview ending in an outcome spec + acceptance checks. |
+| `retro` | `"run a retro"` | Session retrospective pushing repeat issues down to verified deterministic checks or tighter skills. |
+| `writing-for-agents` | *(editing skills / `AGENTS.md`)* | Discipline for writing and pruning skills and `AGENTS.md`. |
+| `agent-browser` | *(UI verification)* | Discovery stub for `agent-browser` CLI verification. |
 
 ## Core Operating Boundaries
 
-1. **3-Turn Ceiling (Codebase as Memory):** If a feature thread takes more than 3 human nudges or a mistake repeats, run `/retro` and encode a deterministic check (type, strict Oxlint rule, path boundary, or test) instead of growing prose.
-2. **Two-Tier Rigidity:** Keep Playgrounds fast (local `pnpm verify` + `oxlint --deny-warnings`, skip CI & routines); harden Flagships with blocking CI, `react-doctor`, strict Oxlint boundaries, grounded `PRINCIPLES.md`/`SECURITY.md`/`AGENTS.md`, and a single weekly health sweep.
+1. **3-Turn Ceiling (Codebase as Memory):** If a feature thread takes more than 3 human nudges or a mistake repeats, run `retro` and encode a verified deterministic check (type, strict Oxlint rule, path boundary, or test) instead of growing prose.
+2. **Two-Tier Rigidity:** Keep Playgrounds fast (local `pnpm verify` + `oxlint --deny-warnings`, skip CI & routines); harden Flagships with blocking CI, `react-doctor`, strict Oxlint boundaries, `knip`, grounded `PRINCIPLES.md`/`DESIGN.md`/`SECURITY.md`/`AGENTS.md`, operational MCPs, and a single weekly health & metrics sweep.
 3. **Skill Freeze (≤25 Global Skills):** Keep global skills lean and high-signal; put stack-specific third-party skills in the repos that need them.
-4. **Clean Worktrees & Unattended Janitor Work:** Prune merged worktrees, and run maintenance via weekly routines instead of manual chores.
+4. **Clean Worktrees & Unattended Janitor Work:** Prune merged worktrees, stop started dev servers, and run maintenance via weekly routines instead of manual chores.

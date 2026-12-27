@@ -9,7 +9,7 @@ Modernize the idea, not just the branch. A clean rebase does not prove the PR st
 
 ## Guardrails
 
-- Use a disposable worktree if the active checkout is dirty or in use.
+- Use a disposable worktree if the active checkout is dirty or in use (remove the disposable worktree after pushing or reporting).
 - Modernizing authorizes rebasing and pushing with `--force-with-lease` against the recorded pre-rebase head SHA only.
 - Never merge, close, retarget, or post unasked PR comments (use the `🤖` attribution callout from `AGENTS.md` if a comment is requested).
 
