@@ -126,7 +126,7 @@ for dst in "${AGENT_TARGETS[@]}"; do
   fi
 done
 
-# 2. Custom & synced workflow skills
+# 2. Workflow skills
 for skill_dir in "$REPO_DIR"/skills/*; do
   [[ -d "$skill_dir" && -f "$skill_dir/SKILL.md" ]] || continue
   skill_name="$(basename "$skill_dir")"

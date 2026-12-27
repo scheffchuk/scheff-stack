@@ -1,7 +1,6 @@
 ---
 name: catch-up
-description: Re-enter an old thread with minimal cognitive load by checking live GitHub/base state, recommending DROP or CONTINUE in a 15-second ELI5, and applying cleanup/modernization only when explicitly authorized. Trigger when the user says "catch up" or "catch me up".
-disable-model-invocation: true
+description: Re-enter an old thread with a read-only 15-second ELI5 (DROP or CONTINUE), applying cleanup/modernization only when authorized. Trigger on "catch up" or "catch me up".
 ---
 
 # Catch Up
@@ -38,5 +37,5 @@ Leave PRs, branches, and thread state untouched and report concisely:
 
 ## 3B. Apply CONTINUE (Only When Explicitly Authorized)
 
-1. **Modernize:** Run `modernize` on the PR/branch (use a disposable worktree if the active one has uncommitted user edits; with no PR yet, rebase a clean local branch onto latest base and leave dirty edits untouched). If the goal holds but the design no longer fits, stop before pushing and describe the smallest credible rewrite.
+1. **Modernize:** Run `modernize` on the PR/branch (use a disposable worktree if the active one has uncommitted user edits, and remove the disposable worktree afterward; with no PR yet, rebase a clean local branch onto latest base and leave dirty edits untouched). If the goal holds but the design no longer fits, stop before pushing and describe the smallest credible rewrite.
 2. Post the updated 15-second ELI5 with the new head SHA and live CI/review state.
