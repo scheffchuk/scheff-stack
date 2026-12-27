@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autonomous Repo Setup"
+  short_description: "Bootstrap a Playground or Flagship repo with pnpm verify, Oxlint guardrails, CI, and routines"
+  default_prompt: "Use $autonomous-repo-setup to configure this repository for autonomous AI engineering."

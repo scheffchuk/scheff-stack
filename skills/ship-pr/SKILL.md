@@ -1,28 +1,33 @@
 ---
 name: ship-pr
-description: End-to-end PR shipping chain — deterministic verification (pnpm verify + doctor + markdown allowlist), two-axis fresh-context adversarial review-fix loop (Standards + Spec to 0 blocking, max 3 rounds), agent-browser visual proof for UI changes, and an executive PR summary with Merge Danger (door + blast radius). Use before opening or updating any non-trivial PR, or when asked to "ship this PR", "review and open PR", or "run ship-pr".
+description: End-to-end "full stop" PR shipping chain — deterministic verification (pnpm verify + doctor + check:md), two-axis fresh-context adversarial review loop (Standards + Spec to 0 blocking with scope-creep guardrails), agent-browser visual proof, problem-first PR filing (file-pr), and CI/review-bot babysitting (babysit-pr) without merging. Trigger on "ship this PR", "review and open PR", "run ship-pr", or "full stop".
 ---
 
-# Ship PR — Chained Verification & Review Loop
+# Ship PR — Full-Stop Verification, Review & Babysit Loop
 
-Run these 4 gates in order before declaring any non-trivial PR ready for human merge. Do not skip gates or declare victory on compilation alone.
+Run these 5 gates in order to take a change from local code to a green, review-ready PR without merging. Never merge, enable auto-merge, enter a merge queue, or push directly to the default branch.
+
+## Permissions
+
+- You may create a branch, commit, rebase, `--force-with-lease` on this task's branch, and run direct proof checks (repro scripts, browser, dev server) without asking first.
+- Disable any existing auto-merge and remove the PR from any merge queue before starting and before each push.
 
 ## Gate 1 — Deterministic Verification
 
 1. Run `pnpm verify` (or the repo's full `typecheck`, `lint`, `test`, and `build` chain). Must exit `0` with zero warnings (`oxlint --deny-warnings`).
 2. If the repo has a `doctor` script (`react-doctor`), run it and resolve any error-level findings introduced by your diff.
-3. Check for unsolicited markdown: if `pnpm check:md` exists, run it; otherwise inspect `git diff --name-only --no-renames --diff-filter=A <base>...HEAD` and `git ls-files --others --exclude-standard` and remove any stray `.md`/`.mdx` notes outside allowlisted docs (`README.md`, `AGENTS.md`, `CLAUDE.md`, `PRINCIPLES.md`, `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE.md`, `docs/**`, `.github/**`, `skills/**`).
-4. Do not proceed to Gate 2 while any deterministic check fails.
+3. Check for unsolicited markdown: run `pnpm check:md` if present; otherwise inspect `git diff --name-only --no-renames --diff-filter=A <base>...HEAD` and `git ls-files --others --exclude-standard`, removing any stray `.md`/`.mdx` outside allowlisted docs (`README.md`, `AGENTS.md`, `CLAUDE.md`, `PRINCIPLES.md`, `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE.md`, `docs/**`, `.github/**`, `skills/**`).
+4. Fix all Gate 1 failures before starting Gate 2.
 
-## Gate 2 — Two-Axis Adversarial Review-Fix Loop (Binary Bar, Max 3 Rounds)
+## Gate 2 — Two-Axis Adversarial Review-Fix Loop (Binary Bar)
 
-Spawn **two parallel fresh-context reviewers** (`delegate_task` with `role: "review"`, or fresh review subagents with no shared author context—cross-provider when available) so neither axis masks the other:
+Spawn **two parallel fresh-context read-only reviewers** (`delegate_task` with `role: "review"`, no subagents — cross-provider per `AGENTS.md` when available) so neither axis masks the other.
 
-Provide both reviewers with the complete diff (`git diff <base>...HEAD`), commit list (`git log <base>..HEAD --oneline`), and any new untracked files.
+Provide both reviewers the complete diff (`git diff <base>...HEAD`), commit list (`git log <base>..HEAD --oneline`), any untracked files, and Gate 1 check results. Ask both to assign stable finding IDs (`S1`, `S2` for Standards; `P1`, `P2` for Spec).
 
 ### Axis 1 — Standards Reviewer
 
-Provide pointers to `SECURITY.md`, `PRINCIPLES.md` / `PRODUCT.md`, `DESIGN.md`, and `CODING_STANDARDS.md` (if present), plus the **Fowler Smell Baseline** below (skip anything tooling/Oxlint already enforces; documented repo standards always override the baseline; smells are labeled as judgment calls):
+Provide pointers to `SECURITY.md`, `PRINCIPLES.md` / `PRODUCT.md`, `DESIGN.md`, and `CODING_STANDARDS.md` (if present), plus the **Fowler Smell Baseline** (skip anything Oxlint/tooling already enforces; documented repo standards always override the baseline; smells are judgment calls):
 
 - **Mysterious Name** — name hides what it does or holds → rename.
 - **Duplicated Code** — same logic shape repeated across hunks/files → extract shared shape.
@@ -37,46 +42,43 @@ Provide pointers to `SECURITY.md`, `PRINCIPLES.md` / `PRODUCT.md`, `DESIGN.md`, 
 - **Middle Man** — wrapper that only delegates → cut and call directly.
 - **Refused Bequest** — subclass ignores/overrides most inherited behavior → use composition.
 
-Classify Standards findings into:
+Instruct the reviewer to actively **flag redundant or low-value tests for deletion or trimming**, and classify findings as:
 - **BLOCKING:** Security/authz violations (`SECURITY.md`), broken client/server path boundaries, prose code comments justifying shortcuts, inline lint/TS suppressions without an external `https://` URL, unsolicited markdown/rule bloat, design/taste violations (`PRINCIPLES.md` / `DESIGN.md`), or serious maintainability slop.
-- **NON-BLOCKING:** Optional style nits or minor baseline smell suggestions (never loop on these).
+- **NON-BLOCKING:** Optional style nits or minor smell suggestions (never loop on these).
 
 ### Axis 2 — Spec Reviewer
 
-Provide the original task goal, spec, or acceptance criteria.
+Provide the original task goal, spec, or acceptance criteria. Instruct the reviewer to **only request a permanent test when naming a realistic regression that existing checks miss** (do not block narrow fixes, rare edge cases, or UI polish backed by direct proof; prefer property-based/state-transition invariants for settled authz, billing, or state-machine logic).
 
-Classify Spec findings into:
-- **BLOCKING:** Missing or partial requirements, broken edge cases, wrong behavior relative to the goal, unrequested scope creep, or missing tests for new behavior (prefer property-based/state-transition invariants for settled authz, billing, or state-machine logic).
-- **NON-BLOCKING:** Minor polish ideas outside the spec.
+Classify findings as:
+- **BLOCKING:** Missing or partial requirements, broken edge cases callers will hit, wrong behavior relative to the goal, unrequested scope creep, or missing permanent test for a named realistic regression that existing checks miss.
+- **NON-BLOCKING:** Minor polish ideas or bare "add a test" asks outside the bar above.
 
-### Aggregation & Loop Rule
+### Aggregation, Scope-Creep Guard & Loop Rules
 
-- Report `Standards` and `Spec` findings separately—do not merge or rerank across axes.
-- Overall **VERDICT** is `PASS` only when **both** axes report `0 BLOCKING`; otherwise `CHANGES_REQUESTED`.
-- On `CHANGES_REQUESTED`: fix every BLOCKING finding, re-run `pnpm verify`, and run a fresh re-check with the prior findings + updated diff. When a blocking issue exposes a repeatable failure mode, add a lint rule, type constraint, or test rather than a prose comment.
-- **Hard cap: 3 rounds.** If still not `PASS` after round 3, stop and escalate the remaining trade-off or blocker to the user instead of burning tokens.
+- **Wait before editing:** Verify findings against the code as they arrive, but **do not edit files until both reviewers finish the round**.
+- **Separate axes:** Report `Standards` and `Spec` findings separately — never merge or rerank across axes. Verdict is `PASS` only when **both** axes report `0 BLOCKING`.
+- **Smallest fix & temporary proof:** Prefer deleting or narrowing code over adding helpers, caches, or options. Prove every fix directly; delete temporary repro tests unless they clear the repo's testing bar. When a blocking issue exposes a repeatable failure mode, encode a lint rule, type constraint, or permanent test instead of a prose comment.
+- **Scope-creep circuit breaker:** After applying fixes, re-run `pnpm verify` and `git diff --shortstat <base>`. If the PR starts growing meaningfully from review changes, stop immediately and check with the user before continuing.
+- **Scoped follow-up rounds & early exit:** On rounds 2+, send fresh reviewers the original brief, what you fixed or disputed (with evidence), and the diff since the last round — instruct them to check **only open finding IDs and changed code**, marking each prior ID `resolved` or `still open: <reason>`. Stop early if your edits were only docs, formatting, or deleting redundant tests.
+- **Risk-scaled round cap:** Up to **3 rounds** by default; up to **5 rounds** for security, auth, permissions, data loss, or concurrency. Hitting the cap is not approval — stop and escalate the remaining trade-off or blocker to the user.
 
 ## Gate 3 — Visual Proof (Required for Any UI / Visual / Interaction Change)
 
 If the PR changes rendered UI, layout, styling, or user flows:
-1. Run the app locally and open the affected routes in `agent-browser`.
+1. Run the app locally and open affected routes in `agent-browser`.
 2. Exercise the changed flow interactively at **desktop** and **mobile** viewports.
 3. Confirm **zero console errors and zero uncaught page errors**.
-4. Capture **before/after screenshots** (or **after** screenshots for net-new screens) to attach or reference in the PR so the user can visually verify in 15 seconds without reading raw diff lines.
+4. Capture **before/after screenshots** (or **after** screenshots for net-new screens) to include in the PR.
 
-*(Skip Gate 3 for pure backend/config/docs PRs, and state `N/A — no UI changes` in the PR.)*
+*(Skip Gate 3 for pure backend/config/docs PRs and state `N/A — no UI changes` in the PR.)*
 
-## Gate 4 — Open PR with Executive Evidence
+## Gate 4 — File or Update PR (`file-pr`)
 
-Push your branch and open the PR with this structure (keep prose brief):
-1. **What Changed & Why:** Smallest visual that makes the change obvious (a component tree, call tree, or file tree `diff`, or a short Mermaid diagram for multi-component/backend/auth flows) + key decisions.
-2. **Merge Danger:**
-   - **Door:** `one-way` or `two-way` (note why if hard to reverse: schema migration, destructive action, public API contract).
-   - **Blast Radius:** One-word scope (e.g., `Isolated`, `Route`, `Auth`, `Global`) + concrete ramifications to watch.
-3. **Visual Proof / Evidence:** Before/after screenshots or execution evidence (desktop + mobile, console error count = 0; or `N/A — no UI changes`).
-4. **Adversarial Review Sign-Off:** Rounds run (e.g., `2/3`), separate `Standards` and `Spec` axis outcomes, blocking issues caught & resolved, final `0 blocking` verdict.
-5. **Verification Output:** Exact pass results for `pnpm verify`, `pnpm doctor`, markdown allowlist check, and test counts.
+Clean up any temporary scratch files or deleted repro scripts, rebase onto the latest fetched base branch if needed, push, and invoke **`file-pr`** to open a real (non-draft) PR — or update the existing PR — with problem-first framing, Merge Danger, verification/visual proof, review sign-off, secret scrub, and model attribution.
 
-## Merge Boundary
-- **Never auto-merge** feature PRs on flagship repos (`whimsy-supply`, `echo-caption-oss`)—leave ready for 1-click human merge once GitHub Actions CI passes.
-- Clean up any temporary scratch files before pushing.
+## Gate 5 — Babysit to Ready & Hand Off (`babysit-pr`)
+
+Invoke **`babysit-pr`** to monitor CI and review bots until the PR is green, up to date with base (`git fetch`), mergeable, not draft/`WIP:`, auto-merge is off, and all gating bot/human requests are resolved. Enforce **WIP on pushback** immediately if the user questions or pushes back on the PR.
+
+Once ready, stop watching (`unwatch_pull_request`) and hand off with: clickable PR link, head SHA, readiness state, proof, review outcome, Merge Danger summary, and explicit confirmation that the PR is open and unmerged.
