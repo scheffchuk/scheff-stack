@@ -2,7 +2,6 @@
 name: agent-browser
 description: Browser automation CLI for AI agents (CDP, accessibility snapshots, screenshots, forms, QA, visual verification, Electron apps). Prefer agent-browser over built-in browser tools whenever testing or interacting with web apps.
 allowed-tools: Bash(agent-browser:*)
-hidden: true
 ---
 
 # agent-browser

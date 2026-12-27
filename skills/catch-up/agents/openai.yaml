@@ -1,6 +1,2 @@
-interface:
-  display_name: "Catch Up"
-  short_description: "Check live GitHub/base state and recommend DROP or CONTINUE in a 15-second ELI5 (read-only by default)"
-  default_prompt: "Use $catch-up to check live GitHub and branch state and give a 15-second ELI5 recommending DROP or CONTINUE without mutating PRs or branches."
 policy:
   allow_implicit_invocation: false

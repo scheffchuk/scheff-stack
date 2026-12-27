@@ -1,6 +1,6 @@
 ---
 name: ship-pr
-description: End-to-end "full stop" PR shipping chain — deterministic verification (pnpm verify + doctor + check:md), two-axis fresh-context adversarial review loop (Standards + Spec to 0 blocking with scope-creep guardrails), agent-browser visual proof, problem-first PR filing (file-pr), and CI/review-bot babysitting (babysit-pr) without merging. Trigger on "ship this PR", "review and open PR", "run ship-pr", or "full stop".
+description: Full-stop PR shipping — deterministic verify, two-axis fresh-context review loop (Standards + Spec), browser proof, file-pr, and babysit-pr without merging. Trigger on "ship this PR", "review and open PR", or "full stop".
 ---
 
 # Ship PR — Full-Stop Verification, Review & Babysit Loop
@@ -16,8 +16,8 @@ Run these 5 gates in order to take a change from local code to a green, review-r
 
 1. Run `pnpm verify` (or the repo's full `typecheck`, `lint`, `test`, and `build` chain). Must exit `0` with zero warnings (`oxlint --deny-warnings`).
 2. If the repo has a `doctor` script (`react-doctor`), run it and resolve any error-level findings introduced by your diff.
-3. Run the repo's markdown allowlist check (`pnpm check:md`) and lint-disable check (`pnpm check:lint-disable`) if present; otherwise verify no unsolicited `.md`/`.mdx` files or raw `(eslint|oxlint)-disable` directives were added.
-4. Commit your candidate changes on the task branch (or confirm `git status` is clean) before Gate 2 so reviewers see the exact candidate SHA rather than missing staged/unstaged edits. Fix all Gate 1 failures before starting Gate 2.
+3. Confirm no unsolicited `.md`/`.mdx` notes, prose code comments, or raw `(eslint|oxlint)-disable` / `@ts-ignore` suppressions without an external `https://` URL were added.
+4. Commit your candidate changes on the task branch (or confirm `git status` is clean) before Gate 2 so reviewers see the exact candidate SHA. Fix all Gate 1 failures before starting Gate 2.
 
 ## Gate 2 — Two-Axis Adversarial Review-Fix Loop (Binary Bar)
 
@@ -27,20 +27,7 @@ Provide both reviewers the complete diff (`git diff <base>...HEAD`), commit list
 
 ### Axis 1 — Standards Reviewer
 
-Provide pointers to `SECURITY.md`, `PRINCIPLES.md` / `PRODUCT.md`, `DESIGN.md`, and `CODING_STANDARDS.md` (if present), plus the **Fowler Smell Baseline** (skip anything Oxlint/tooling already enforces; documented repo standards always override the baseline; smells are judgment calls):
-
-- **Mysterious Name** — name hides what it does or holds → rename.
-- **Duplicated Code** — same logic shape repeated across hunks/files → extract shared shape.
-- **Feature Envy** — method reaches into another object's data more than its own → move onto that data.
-- **Data Clumps** — same fields/params travel together → bundle into one type.
-- **Primitive Obsession** — raw primitive standing in for a domain concept → give it a small type.
-- **Repeated Switches** — same switch/if-cascade recurs → polymorphism or shared map.
-- **Shotgun Surgery** — one logical change scatters edits across many files → gather into one module.
-- **Divergent Change** — one module edited for unrelated reasons → split by reason to change.
-- **Speculative Generality** — unused abstraction/hooks/params → delete and inline.
-- **Message Chains** — long `a.b().c().d()` navigation → hide behind one method.
-- **Middle Man** — wrapper that only delegates → cut and call directly.
-- **Refused Bequest** — subclass ignores/overrides most inherited behavior → use composition.
+Provide pointers to `SECURITY.md`, `PRINCIPLES.md` / `PRODUCT.md`, and `DESIGN.md` (if present). Apply Fowler code-smell judgment (naming, duplication, shotgun surgery, speculative generality, leaky abstractions), skipping anything Oxlint/tooling already enforces; documented repo standards always override generic smells.
 
 Instruct the reviewer to actively **flag redundant or low-value tests for deletion or trimming**, and classify findings as:
 - **BLOCKING:** Security/authz violations (`SECURITY.md`), broken client/server path boundaries, prose code comments justifying shortcuts, inline lint/TS suppressions without an external `https://` URL, unsolicited markdown/rule bloat, design/taste violations (`PRINCIPLES.md` / `DESIGN.md`), or serious maintainability slop.

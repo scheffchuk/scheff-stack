@@ -1,6 +1,6 @@
 ---
 name: modernize
-description: Rebase an aging pull request or branch, check base-branch drift for conceptual conflicts, and decide MODERNIZE, REWORK, or CLOSE before pushing. Use when asked to rebase or modernize a PR, or from catch-up and takeover.
+description: Rebase an aging PR or branch, check base drift for conceptual conflicts, and decide MODERNIZE, REWORK, or CLOSE before pushing. Use when rebasing or modernizing a PR.
 ---
 
 # Modernize
@@ -11,7 +11,7 @@ Modernize the idea, not just the branch. A clean rebase does not prove the PR st
 
 - Use a disposable worktree if the active checkout is dirty or in use.
 - Modernizing authorizes rebasing and pushing with `--force-with-lease` against the recorded pre-rebase head SHA only.
-- Never merge, close, retarget, or post unasked PR comments (use `leaving-pr-comments` if a comment is requested).
+- Never merge, close, retarget, or post unasked PR comments (use the `🤖` attribution callout from `AGENTS.md` if a comment is requested).
 
 ## 1. Check Intent & Drift
 

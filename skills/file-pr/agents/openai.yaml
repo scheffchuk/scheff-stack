@@ -1,4 +1,0 @@
-interface:
-  display_name: "File PR"
-  short_description: "Open or update a concise, problem-first PR with Merge Danger and proof"
-  default_prompt: "Use $file-pr to open or update the PR for this branch."

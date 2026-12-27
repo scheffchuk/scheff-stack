@@ -1,4 +1,0 @@
-interface:
-  display_name: "Ship PR (Full Stop)"
-  short_description: "Verify, review across two axes, prove visually, file, and babysit a PR to ready without merging"
-  default_prompt: "Use $ship-pr to verify, review, file, and babysit this PR until it is ready for me to merge."
