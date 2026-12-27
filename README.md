@@ -18,7 +18,7 @@ scheff-stack/
 │   ├── oxlint/
 │   │   └── guardrails.mjs                   # Zero-dep Oxlint JS plugin (URL-only comments, hot-path, env, useEffect)
 │   ├── scripts/
-│   │   └── check-markdown-allowlist.mjs     # Blocks unsolicited .md files outside allowlisted docs
+│   │   └── check-markdown-allowlist.mjs     # Blocks unsolicited .md files & enforces AGENTS.md line budget
 │   ├── oxlintrc.nextjs.json                 # Strict zero-warning Oxlint config + path boundaries (Next.js)
 │   ├── oxlintrc.vite.json                   # Strict zero-warning Oxlint config + path boundaries (Vite / TanStack Start)
 │   └── docs/
