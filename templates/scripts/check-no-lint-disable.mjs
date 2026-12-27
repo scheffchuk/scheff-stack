@@ -4,9 +4,39 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const SOURCE_EXT_RE = /\.(?:[cm]?[jt]sx?)$/i;
-const DISABLE_RE = /\b(?:eslint|oxlint)-disable(?:-next-line|-line)?\b/i;
-const ALLOWED_TARGETED_DISABLE_RE =
-  /^\s*(?:\/\/|\/\*)\s*(?:eslint|oxlint)-disable(?:-next-line|-line)\s+[\w/@-]+(?:\s*,\s*[\w/@-]+)*\s+--\s+https:\/\/(?!localhost(?::|\/|$)|127\.0\.0\.1(?::|\/|$)|0\.0\.0\.0(?::|\/|$)|\[::1\])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/\S*)?\s*(?:\*\/)?\s*$/i;
+const DISABLE_RE = /\b(?:eslint|oxlint)-disable(?:-next-line|-line)?\b/gi;
+const RULE_LIST = String.raw`[\w/@-]+(?:\s*,\s*[\w/@-]+)*`;
+const LINE_URL = String.raw`https:\/\/(?!localhost(?::|\/|$)|127\.0\.0\.1(?::|\/|$)|0\.0\.0\.0(?::|\/|$)|\[::1\])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/\S*)?`;
+const BLOCK_URL = String.raw`https:\/\/(?!localhost(?::|\/|$)|127\.0\.0\.1(?::|\/|$)|0\.0\.0\.0(?::|\/|$)|\[::1\])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/(?:(?!\*\/)\S)*)?`;
+
+const ALLOWED_NEXT_LINE_SLASH_RE = new RegExp(
+  String.raw`^\s*\/\/\s*(?:eslint|oxlint)-disable-next-line\s+${RULE_LIST}\s+--\s+${LINE_URL}\s*$`,
+  "i",
+);
+const ALLOWED_NEXT_LINE_BLOCK_RE = new RegExp(
+  String.raw`^\s*\/\*\s*(?:eslint|oxlint)-disable-next-line\s+${RULE_LIST}\s+--\s+${BLOCK_URL}\s*\*\/\s*$`,
+  "i",
+);
+const ALLOWED_SAME_LINE_SLASH_RE = new RegExp(
+  String.raw`\/\/\s*(?:eslint|oxlint)-disable-line\s+${RULE_LIST}\s+--\s+${LINE_URL}\s*$`,
+  "i",
+);
+const ALLOWED_SAME_LINE_BLOCK_RE = new RegExp(
+  String.raw`\/\*\s*(?:eslint|oxlint)-disable-line\s+${RULE_LIST}\s+--\s+${BLOCK_URL}\s*\*\/\s*$`,
+  "i",
+);
+
+function isAllowedDisableLine(line) {
+  const matches = line.match(DISABLE_RE);
+  if (!matches) return true;
+  if (matches.length !== 1) return false;
+  return (
+    ALLOWED_NEXT_LINE_SLASH_RE.test(line) ||
+    ALLOWED_NEXT_LINE_BLOCK_RE.test(line) ||
+    ALLOWED_SAME_LINE_SLASH_RE.test(line) ||
+    ALLOWED_SAME_LINE_BLOCK_RE.test(line)
+  );
+}
 
 const DEFAULT_IGNORE_PREFIXES = [
   "convex/_generated/",
@@ -76,7 +106,7 @@ for (const filePath of files) {
   const lines = readFileSync(fullPath, "utf8").split(/\r?\n/);
   for (let idx = 0; idx < lines.length; idx += 1) {
     const line = lines[idx];
-    if (DISABLE_RE.test(line) && !ALLOWED_TARGETED_DISABLE_RE.test(line)) {
+    if (!isAllowedDisableLine(line)) {
       violations.push(`${filePath}:${idx + 1}: ${line.trim()}`);
     }
   }

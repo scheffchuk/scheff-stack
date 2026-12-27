@@ -451,13 +451,31 @@ test("check-no-lint-disable.mjs blocks raw and file-wide disables while allowing
     initGitRepo(dir);
     writeFileSync(
       join(dir, "ok.ts"),
-      "// oxlint-disable-next-line typescript/no-explicit-any -- https://github.com/org/repo/issues/1\nexport const x = 1;\n",
+      [
+        "// oxlint-disable-next-line typescript/no-explicit-any -- https://github.com/org/repo/issues/1",
+        "export const x = 1;",
+        "export const w = 2; // oxlint-disable-line typescript/no-explicit-any -- https://github.com/org/repo/issues/2",
+        "export const v = 3; /* eslint-disable-line no-console -- https://github.com/org/repo/issues/3 */",
+        "",
+      ].join("\n"),
     );
     const ok = spawnSync(process.execPath, [script], {
       cwd: dir,
       encoding: "utf8",
     });
     assert.equal(ok.status, 0, ok.stderr);
+
+    writeFileSync(
+      join(dir, "chained.ts"),
+      "/* oxlint-disable-next-line typescript/no-explicit-any -- https://github.com/org/repo/issues/1*//*eslint-disable*/\nexport const q = 4;\n",
+    );
+    const chained = spawnSync(process.execPath, [script], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    assert.equal(chained.status, 1);
+    assert.match(chained.stderr, /chained\.ts:1/);
+    rmSync(join(dir, "chained.ts"));
 
     writeFileSync(
       join(dir, "filewide.ts"),

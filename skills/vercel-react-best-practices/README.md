@@ -37,7 +37,7 @@ A structured repository for creating and maintaining React Best Practices optimi
    - `advanced-` for Advanced Patterns (Section 8)
 3. Fill in the frontmatter and content
 4. Ensure you have clear examples with explanations
-5. Run `pnpm build` to regenerate REFERENCE.md and test-cases.json
+5. Run `pnpm validate` to verify the rule files
 
 ## Rule File Structure
 
@@ -90,10 +90,8 @@ Reference: [Link](https://example.com)
 
 ## Scripts
 
-- `pnpm build` - Compile rules into REFERENCE.md
 - `pnpm validate` - Validate all rule files
-- `pnpm extract-tests` - Extract test cases for LLM evaluation
-- `pnpm dev` - Build and validate
+- `pnpm dev` - Validate rules in watch mode
 
 ## Contributing
 
@@ -103,7 +101,7 @@ When adding or modifying rules:
 2. Follow the `_template.md` structure
 3. Include clear bad/good examples with explanations
 4. Add appropriate tags
-5. Run `pnpm build` to regenerate REFERENCE.md and test-cases.json
+5. Run `pnpm validate` to verify the rule files
 6. Rules are automatically sorted by title - no need to manage numbers!
 
 ## Acknowledgments
