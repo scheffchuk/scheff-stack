@@ -8,6 +8,8 @@ Personal AI engineering workflow: core operating principles and composable markd
 scheff-stack/
 ├── README.md                    # Boundaries, skill index, quick start
 ├── install.sh                   # Idempotent symlink installer (--check, --force)
+├── scripts/
+│   └── review-models.sh         # Toggle review/council defaults (limited <-> multi / revert)
 ├── global/
 │   └── AGENTS.md                # Core operating principles (~26 lines)
 └── skills/                      # 14 pure markdown skills (plain-text triggers, zero vendored packs)
@@ -18,7 +20,7 @@ scheff-stack/
     ├── modernize/               # Check base drift (MODERNIZE / REWORK / CLOSE) & rebase
     ├── catch-up/                # Re-enter stale threads: DROP + settle or CONTINUE + 15-sec ELI5
     ├── takeover/                # Finish someone else's PR/branch/thread, preserve credit
-    ├── council/                 # 3-provider parallel read-only audit or N/10 fix loop
+    ├── council/                 # 3-model parallel read-only audit or N/10 fix loop
     ├── repo-setup/              # Playground vs. Flagship onboarding (verify, strict Oxlint, CI, docs, MCPs, routines)
     ├── diagnosing-bugs/         # Repro-first root-cause debugging (+ explain-before-fixing mode)
     ├── grilling/                # Design-tree stress-test ending in an outcome spec
@@ -34,6 +36,8 @@ git clone https://github.com/scheffchuk/scheff-stack.git ~/dev/scheff-stack
 cd ~/dev/scheff-stack
 ./install.sh          # Symlink global/AGENTS.md and skills/* into ~/.agents, ~/.codex, ~/.claude, ~/.gemini
 ./install.sh --check  # Verify symlinks cleanly (read-only)
+./scripts/review-models.sh status   # Check active review/council model profile
+./scripts/review-models.sh revert   # Revert to multi-provider flagship defaults once multiple subs are active
 ```
 
 `install.sh` only manages `global/AGENTS.md` and the skills in `skills/`—it leaves any third-party skills installed locally in `~/.agents/skills/` untouched.
@@ -49,7 +53,7 @@ cd ~/dev/scheff-stack
 | `modernize` | `"modernize"` | Checks base drift for conceptual conflicts (`MODERNIZE` / `REWORK` / `CLOSE`) before rebasing. |
 | `catch-up` | `"catch up"` | Read-only 15-second ELI5 (`DROP` or `CONTINUE`) for stale threads; cleans up/settles only when approved. |
 | `takeover` | `"take over"` | Finishes someone else's PR, branch, or thread while preserving original contributor credit. |
-| `council` | `"council"` / `"council 9"` | Parallel 3-provider review audit (read-only by default, or loop to target score `N/10`). |
+| `council` | `"council"` / `"council 9"` | Parallel 3-model review audit (read-only by default, or loop to target score `N/10`). |
 | `repo-setup` | `"set up this repo"` | Configures Playground vs. Flagship repos natively (`pnpm verify`, strict Oxlint, `knip`, blocking CI, 4 living docs, MCPs, weekly sweep). |
 | `diagnosing-bugs` | `"debug this"` / `"explain then fix"` | Tight repro-first diagnosis loop with optional explain-before-fixing mode. |
 | `grilling` | `"grill me"` | Relentless design-tree interview ending in an outcome spec + acceptance checks. |

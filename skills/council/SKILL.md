@@ -1,6 +1,6 @@
 ---
 name: council
-description: Parallel 3-provider read-only review council (high reasoning); report-only by default, or loop fixes to score N in "council N" mode. Trigger on "council" or "council N".
+description: Parallel 3-model read-only review council (high reasoning); report-only by default, or loop fixes to score N in "council N" mode. Trigger on "council" or "council N".
 ---
 
 # Council
@@ -12,7 +12,7 @@ description: Parallel 3-provider read-only review council (high reasoning); repo
 
 ## Delegates
 
-Spawn **three parallel read-only delegates** via `delegate_task` (`role: "review"`, no subagents; outside T3 Code, use native read-only subagents) — one flagship model from each of three different providers at high reasoning effort, picked via `orchestrator_capabilities` per `AGENTS.md` (or explicitly named by the user).
+Spawn **three parallel read-only delegates** via `delegate_task` (`role: "review"`, no subagents; outside T3 Code, use native read-only subagents) — three distinct flagship models at high reasoning effort, picked via `orchestrator_capabilities` per `AGENTS.md` (or explicitly named by the user).
 
 Record `git status --porcelain` and `git rev-parse HEAD` before and after each read-only round to confirm no delegate mutated the working tree.
 
@@ -37,9 +37,9 @@ Rounds: 2
 
 | Delegate | Round 1 | Round 2 |
 | --- | --- | --- |
-| Claude Opus | 7/10 | 9/10 |
-| GPT | 8/10 | 10/10 |
-| Gemini Pro | 7/10 | 9/10 |
+| Grok 4.7 | 8/10 | 10/10 |
+| Gemini Neon | 7/10 | 9/10 |
+| Claude Opus 5.5 | 7/10 | 9/10 |
 ```
 
 Write `no score` if a delegate omits one; never invent a score.
