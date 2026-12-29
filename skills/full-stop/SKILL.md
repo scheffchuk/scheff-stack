@@ -22,7 +22,7 @@ Run these 5 gates in order to take a change from local code to a green, review-r
 
 ## Gate 2 — Two-Axis Adversarial Review-Fix Loop (Binary Bar)
 
-Spawn **two parallel fresh-context read-only reviewers** (`delegate_task` with `role: "review"`, no subagents — cross-provider via `orchestrator_capabilities` per `AGENTS.md` when available; outside T3 Code, use native read-only subagents) so neither axis masks the other. Record `git rev-parse HEAD` and `git status --porcelain` before and after each round to confirm reviewers left the working tree untouched.
+Spawn **two parallel fresh-context read-only reviewers** (`delegate_task` with `role: "review"`, no subagents — distinct flagship models via `orchestrator_capabilities` per `AGENTS.md` when available; outside T3 Code, use native read-only subagents) so neither axis masks the other. Record `git rev-parse HEAD` and `git status --porcelain` before and after each round to confirm reviewers left the working tree untouched.
 
 Provide both reviewers the complete diff (`git diff <base>...HEAD`), commit list (`git log <base>..HEAD --oneline`), and Gate 1 check results. Ask both to assign stable finding IDs (`S1`, `S2` for Standards; `P1`, `P2` for Spec), cite exact `file:line` paths (never speculative "might break" or pre-existing base debt), and state the evidence rung (`L2: file:line trace`, `L3: command/test output`, `L4: live app/browser run`).
 
