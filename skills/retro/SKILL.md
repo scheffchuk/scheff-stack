@@ -1,11 +1,14 @@
 ---
 name: retro
-description: Shift a caught mistake left into the earliest failing check (with red proof), or run a session retrospective to turn repeat friction into verified checks or sharper skills. Trigger on "shift left", "retro", or "retrospective".
+description: Shift a caught mistake left (with red proof), audit a session, or log/sweep repo friction. Trigger on "shift left", "retro", "log friction", or "friction sweep".
 ---
 
 # Shift Left & Retrospective
 
 Push caught mistakes as early in the loop as possible—preferring verified deterministic checks over prose. Read and follow `writing-for-agents` before proposing or making edits to `AGENTS.md`, `CLAUDE.md`, or skills.
+
+- **Log friction (`"log friction"`):** Stop here and read [`friction-log.md`](friction-log.md). Leave repo files untouched.
+- **Friction sweep (`"friction sweep"`):** Read [`friction-sweep.md`](friction-sweep.md) and apply the Shared Fix Ladder below.
 
 ## Shared Fix Ladder
 
@@ -31,7 +34,7 @@ Use when the user catches an error and says `"shift left"` (e.g., *"Fix this and
 
 **Done when:** For Rungs 1–3, **red** output without the fix is shown, the fix and check pass **green**, and superseded prose is pruned. For Rung 4, the fix passes verification, why no check can enforce it is stated, and the added durable line is shown.
 
-## Mode B — Session Retrospective (`"retro"` / `"retrospective"`)
+## Mode B — Session Retrospective (`"retro"`)
 
 Audit a coding session (defaulting to the current one) and propose concrete environment improvements:
 

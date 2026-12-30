@@ -1,6 +1,6 @@
 ---
 name: repo-setup
-description: Configure a new or promoted repo in Playground or Flagship mode (pnpm verify, strict Oxlint, blocking CI, living docs, MCPs, weekly sweep). Trigger on "set up this repo", "onboard this repo", or "repo setup".
+description: Configure a new or promoted repo in Playground or Flagship mode (pnpm verify, strict Oxlint, blocking CI, living docs, MCPs, routines). Trigger on "set up this repo", "onboard this repo", or "repo setup".
 ---
 
 # Repo Setup
@@ -54,12 +54,14 @@ Read the real codebase first; keep docs short, grounded in real file paths/table
    - Link `PRINCIPLES.md`/`PRODUCT.md`, `DESIGN.md`, and `SECURITY.md`.
    - State file-path conventions (`*.server.ts`, `*.client.ts`, `*.hot.ts`), `pnpm verify`, merge policy (`Human-merge only: never auto-merge feature PRs, even via full-send.`), and 1–3 measurable repo budgets (e.g., bundle size, CWV/LCP, Convex read cost, zero `knip` dead code).
    - Include a compact **Verification recipe** (or `.agents/skills/verify-app/SKILL.md` for apps with non-trivial boot/auth/seed steps): exact dev launch + ready signal, local auth/seed step, 3–5 core routes/user journeys for `agent-browser`, and teardown that preserves proof artifacts—verify it end-to-end once before opening the PR.
+   - Add the 1-line friction-log pointer: `- **Friction log:** After finishing a task that hit test, script, tooling, or doc friction, run the retro skill's log friction branch (leave repo files untouched).` Ensure GitHub labels `agent-friction` and `needs-human` exist (`gh label create ... --force`).
 
 ## Step 5 — T3 Code Automation *(When in T3 Code)*
 
 1. **Project Scripts (`t3_project_update`):** Register `setup` (`pnpm install --frozen-lockfile`, `runOnWorktreeCreate: true`) and `verify` (`pnpm verify`, `runOnWorktreeCreate: false`).
 2. **Project-Scoped MCPs (`t3_mcp_server_update`):** Enable `next-devtools` only on Next.js repos; scope `convex`/`vercel` to repos that use them; wire read-only observability/telemetry MCPs the repo uses (e.g., Sentry, PostHog, prod logs) so agents can inspect real errors and metrics directly.
-3. **Weekly & Monthly Routines *(Flagship Mode Only, `schedule_task` with `freshSession: true`, `bindToCurrentThread: false`)*:**
+3. **Nightly, Weekly & Monthly Routines *(Flagship Mode Only, `schedule_task` with `freshSession: true`, `bindToCurrentThread: false`)*:**
+   - **Nightly Friction Sweep (1 nightly run):** Run the `retro` skill's `friction sweep` branch against open `agent-friction` issues. Exit cleanly without creating a branch or PR when the queue is empty; never merge.
    - **Weekly Health, Security & Metrics Sweep (1 staggered weekly run, branch `chore/weekly-health`):** Read `PRINCIPLES.md`/`DESIGN.md`/`SECURITY.md`; run `git worktree prune`; check `pnpm outdated`, `pnpm audit`, `pnpm doctor`, `pnpm knip`, public endpoints against `SECURITY.md`, outbound links where applicable, desktop+mobile UI smoke in `agent-browser` (stop any dev server afterward), and the repo's measurable perf/cost budgets. If clean, exit without creating a branch or PR. If actionable safe fixes or measurable budget wins exist, reuse/rebase `chore/weekly-health`, run `pnpm verify` to exit `0`, open/update PR via `file-pr`, and **never merge**.
    - **Monthly Doc & Revert-to-Guardrail Audit (optional, branch `chore/monthly-rot`; schedule weekly on Monday and exit cleanly immediately if `date +%-d > 7`):** Inspect the past 30 days of `fix:`/`revert:` commits and `AGENTS.md`/`PRINCIPLES.md`/`DESIGN.md`/`SECURITY.md`; prune stale or already-linted prose and encode recurring bug classes as verified strict types, Oxlint rules, or tests. Exit cleanly if nothing actionable; otherwise verify and open/update PR via `file-pr` (never merge).
 
