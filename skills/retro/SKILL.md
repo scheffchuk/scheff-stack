@@ -8,7 +8,7 @@ description: Shift a caught mistake left (with red proof), audit a session, or l
 Push caught mistakes as early in the loop as possible—preferring verified deterministic checks over prose. Read and follow `writing-for-agents` before proposing or making edits to `AGENTS.md`, `CLAUDE.md`, or skills.
 
 - **Log friction (`"log friction"`):** Stop here and read [`friction-log.md`](friction-log.md). Leave repo files untouched.
-- **Friction sweep (`"friction sweep"`):** Read [`friction-sweep.md`](friction-sweep.md) and apply the Shared Fix Ladder below.
+- **Friction sweep (`"friction sweep"`):** Read [`friction-sweep.md`](friction-sweep.md) and apply only the Shared Fix Ladder below (skip Modes A and B).
 
 ## Shared Fix Ladder
 

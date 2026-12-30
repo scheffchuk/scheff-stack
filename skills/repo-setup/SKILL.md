@@ -54,7 +54,7 @@ Read the real codebase first; keep docs short, grounded in real file paths/table
    - Link `PRINCIPLES.md`/`PRODUCT.md`, `DESIGN.md`, and `SECURITY.md`.
    - State file-path conventions (`*.server.ts`, `*.client.ts`, `*.hot.ts`), `pnpm verify`, merge policy (`Human-merge only: never auto-merge feature PRs, even via full-send.`), and 1–3 measurable repo budgets (e.g., bundle size, CWV/LCP, Convex read cost, zero `knip` dead code).
    - Include a compact **Verification recipe** (or `.agents/skills/verify-app/SKILL.md` for apps with non-trivial boot/auth/seed steps): exact dev launch + ready signal, local auth/seed step, 3–5 core routes/user journeys for `agent-browser`, and teardown that preserves proof artifacts—verify it end-to-end once before opening the PR.
-   - Add the 1-line friction-log pointer: `- **Friction log:** After finishing a task that hit test, script, tooling, or doc friction, run the retro skill's log friction branch (leave repo files untouched).` Ensure GitHub labels `agent-friction` and `needs-human` exist (`gh label create ... --force`).
+   - Add the 1-line friction-log pointer: `- **Friction log:** After finishing a task that hit test, script, tooling, or doc friction, run the retro skill's log friction branch (leave repo files untouched).` Check `gh label list` and create missing labels: `gh label create agent-friction --color D93F0B --description "Repo slowdown logged by an agent"` and `gh label create needs-human --color FBCA04 --description "Requires human decision or risky fix"`.
 
 ## Step 5 — T3 Code Automation *(When in T3 Code)*
 
