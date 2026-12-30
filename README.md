@@ -24,7 +24,7 @@ scheff-stack/
     ├── repo-setup/              # Playground vs. Flagship onboarding (verify, strict Oxlint, CI, docs, MCPs, routines)
     ├── diagnosing-bugs/         # Repro-first root-cause debugging (+ explain-before-fixing mode)
     ├── grilling/                # Design-tree stress-test ending in an outcome spec
-    ├── retro/                   # Shift caught mistakes left (with red proof) or run a session retro
+    ├── retro/                   # Shift caught mistakes left (with red proof), session retro, or log/sweep repo friction
     ├── writing-for-agents/      # Authoring & pruning skills and AGENTS.md
     └── agent-browser/           # CLI discovery stub for browser verification
 ```
@@ -54,16 +54,16 @@ cd ~/dev/scheff-stack
 | `catch-up` | `"catch up"` | Read-only 15-second ELI5 (`DROP` or `CONTINUE`) for stale threads; cleans up/settles only when approved. |
 | `takeover` | `"take over"` | Finishes someone else's PR, branch, or thread while preserving original contributor credit. |
 | `council` | `"council"` / `"council 9"` | Parallel 3-model review audit (read-only by default, or loop to target score `N/10`). |
-| `repo-setup` | `"set up this repo"` | Configures Playground vs. Flagship repos natively (`pnpm verify`, strict Oxlint, `knip`, blocking CI, 4 living docs, MCPs, weekly sweep). |
+| `repo-setup` | `"set up this repo"` | Configures Playground vs. Flagship repos natively (`pnpm verify`, strict Oxlint, `knip`, blocking CI, 4 living docs, MCPs, nightly/weekly routines). |
 | `diagnosing-bugs` | `"debug this"` / `"explain then fix"` | Tight repro-first diagnosis loop with optional explain-before-fixing mode. |
 | `grilling` | `"grill me"` | Relentless design-tree interview ending in an outcome spec + acceptance checks. |
-| `retro` | `"shift left"`, `"run a retro"` | Shift a caught mistake left into the earliest failing check (with red proof), or run a session retrospective. |
+| `retro` | `"shift left"`, `"retro"`, `"log friction"`, `"friction sweep"` | Shift a caught mistake left into the earliest failing check (with red proof), run a session retro, or log/sweep repo friction into verified unmerged PRs. |
 | `writing-for-agents` | *(editing skills / `AGENTS.md`)* | Discipline for writing and pruning skills and `AGENTS.md`. |
 | `agent-browser` | *(UI verification)* | Discovery stub for `agent-browser` CLI verification. |
 
 ## Core Operating Boundaries
 
 1. **3-Turn Ceiling (Codebase as Memory):** If a feature thread takes more than 3 human nudges or a mistake repeats, run `retro` and encode a verified deterministic check (type, strict Oxlint rule, path boundary, or test) instead of growing prose.
-2. **Two-Tier Rigidity:** Keep Playgrounds fast (local `pnpm verify` + `oxlint --deny-warnings`, skip CI & routines); harden Flagships with blocking CI, `react-doctor`, strict Oxlint boundaries, `knip`, grounded `PRINCIPLES.md`/`DESIGN.md`/`SECURITY.md`/`AGENTS.md`, operational MCPs, and a single weekly health & metrics sweep.
+2. **Two-Tier Rigidity:** Keep Playgrounds fast (local `pnpm verify` + `oxlint --deny-warnings`, skip CI & routines); harden Flagships with blocking CI, `react-doctor`, strict Oxlint boundaries, `knip`, grounded `PRINCIPLES.md`/`DESIGN.md`/`SECURITY.md`/`AGENTS.md`, operational MCPs, and nightly friction + weekly health sweeps.
 3. **Skill Freeze (≤25 Global Skills):** Keep global skills lean and high-signal; put stack-specific third-party skills in the repos that need them.
-4. **Clean Worktrees & Unattended Janitor Work:** Prune merged worktrees, stop started dev servers, and run maintenance via weekly routines instead of manual chores.
+4. **Clean Worktrees & Unattended Janitor Work:** Prune merged worktrees, stop started dev servers, and run maintenance via scheduled routines instead of manual chores.
