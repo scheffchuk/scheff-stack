@@ -47,7 +47,7 @@ cd ~/dev/scheff-stack
 | Skill | Say | What It Does |
 | :--- | :--- | :--- |
 | `full-stop` | `"full stop"`, `"ship this PR"` | End-to-end PR shipping without merging: `pnpm verify`, 2-axis review loop, browser proof, `file-pr`, `babysit-pr`. |
-| `full-send` | `"full send"` *(explicit only)* | Unattended end-to-end shipping through merge when permitted by repo `AGENTS.md`. |
+| `full-send` | `"full send"` *(explicit only)* | Unattended end-to-end shipping through merge unless forbidden by repo `AGENTS.md` or `SECURITY.md`. |
 | `file-pr` | `"file a PR"` | Concise (≤40-line) problem-first PR with Merge Danger, explanatory visual/proof, secret scrub, and model attribution. |
 | `babysit-pr` | `"babysit"` | Monitors CI & review bots (`watch_pull_request` in T3 Code, `gh` + inline threads fallback), enforces WIP-on-pushback. |
 | `modernize` | `"modernize"` | Checks base drift for conceptual conflicts (`MODERNIZE` / `REWORK` / `CLOSE`) before rebasing. |

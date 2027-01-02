@@ -35,4 +35,4 @@ If the PR is open and the user pushes back in any way (disagrees, questions the 
 
 - Always run `git fetch` and inspect the base branch before declaring ready or merging (`watch_pull_request` alerts on `DIRTY` conflicts, not `BEHIND`). Rebase with `--force-with-lease` and re-verify if `BEHIND`, `DIRTY`, or if new base commits touch files in this PR.
 - If another PR makes this one obsolete, unwatch, report concrete evidence, and ask before closing unless closure was explicitly authorized.
-- **Merge boundary:** Never merge unless explicitly authorized (e.g., via `full-send` on a repo whose `AGENTS.md` permits it); otherwise unwatch and report the PR ready with head SHA, check status, review summary, and explicit confirmation that it remains open and unmerged.
+- **Merge boundary:** Never merge unless explicitly authorized (e.g., via `full-send` when not forbidden by the repo's `AGENTS.md` or `SECURITY.md`); otherwise unwatch and report the PR ready with head SHA, check status, review summary, and explicit confirmation that it remains open and unmerged.

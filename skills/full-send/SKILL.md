@@ -7,9 +7,9 @@ description: Complete a change unattended through full-stop and merge. Trigger O
 
 Take a task from current state to a **merged PR** unattended. Trigger **only** when the user explicitly writes `"full send"` — never infer merge autonomy from generic requests like "ship it" or "finish this".
 
-## Repo & Global Guardrail Check First
+## Repo Guardrail Check First
 
-Read both global `AGENTS.md` and the repo's `AGENTS.md` (plus `SECURITY.md` if present). If either policy forbids agent auto-merge for this repository (for example, a Flagship human-merge-only policy), **stop at `full-stop`'s ready gate**, unwatch the PR (in T3 Code), and tell the user instead of overriding the policy.
+Read the repo's `AGENTS.md` and `SECURITY.md` (if present). Explicit `"full send"` is allowed unless the repo explicitly forbids agent merges (for example, a human-merge-only policy); if it does, **stop at `full-stop`'s ready gate**, unwatch the PR (in T3 Code), and tell the user instead of overriding the policy.
 
 ## Steps
 

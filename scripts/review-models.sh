@@ -54,7 +54,7 @@ FILES=(
 )
 
 MULTI_LINES=(
-  '- **Merge & review defaults:** Never auto-merge feature PRs on Flagship repos unless explicitly permitted by that repo'\''s `AGENTS.md`. For cross-provider reviews (`full-stop` / `council`), pick distinct flagship providers at high reasoning effort from `orchestrator_capabilities` when available.'
+  '- **Review defaults:** For cross-provider reviews (`full-stop` / `council`), pick distinct flagship providers at high reasoning effort from `orchestrator_capabilities` when available.'
   'description: Parallel 3-provider read-only review council (high reasoning); report-only by default, or loop fixes to score N in "council N" mode. Trigger on "council" or "council N".'
   'Spawn **three parallel read-only delegates** via `delegate_task` (`role: "review"`, no subagents; outside T3 Code, use native read-only subagents) — one flagship model from each of three different providers at high reasoning effort, picked via `orchestrator_capabilities` per `AGENTS.md` (or explicitly named by the user).'
   '| Claude Opus | 7/10 | 9/10 |'
@@ -66,7 +66,7 @@ MULTI_LINES=(
 )
 
 LIMITED_LINES=(
-  '- **Merge & review defaults:** Never auto-merge feature PRs on Flagship repos unless explicitly permitted by that repo'\''s `AGENTS.md`. For reviews (`full-stop` / `council`), verify live ids in `orchestrator_capabilities` and delegate at high reasoning across the active 3-model pool—**Grok 4.7** (`cursor`, `grok-4.7`, `reasoning_effort: "high"`; `cursor` has Grok and `default` Auto only), **Gemini Neon** (`antigravity` / `antigravity_2`, `gemini-4-neon`, `thought_level: "high"`), and **Claude Opus 5.5** (`antigravity` / `antigravity_2`, `claude-opus-5-5`, `thought_level: "high"`): `council` runs all 3 in parallel (splitting Gemini and Claude across the two Antigravity instances); `full-stop` picks 2 distinct model families on separate provider instances, preferring models other than the author'\''s.'
+  '- **Review defaults:** For reviews (`full-stop` / `council`), verify live ids in `orchestrator_capabilities` and delegate at high reasoning across the active 3-model pool—**Grok 4.7** (`cursor`, `grok-4.7`, `reasoning_effort: "high"`; `cursor` has Grok and `default` Auto only), **Gemini Neon** (`antigravity` / `antigravity_2`, `gemini-4-neon`, `thought_level: "high"`), and **Claude Opus 5.5** (`antigravity` / `antigravity_2`, `claude-opus-5-5`, `thought_level: "high"`): `council` runs all 3 in parallel (splitting Gemini and Claude across the two Antigravity instances); `full-stop` picks 2 distinct model families on separate provider instances, preferring models other than the author'\''s.'
   'description: Parallel 3-model read-only review council (high reasoning); report-only by default, or loop fixes to score N in "council N" mode. Trigger on "council" or "council N".'
   'Spawn **three parallel read-only delegates** via `delegate_task` (`role: "review"`, no subagents; outside T3 Code, use native read-only subagents) — three distinct flagship models at high reasoning effort, picked via `orchestrator_capabilities` per `AGENTS.md` (or explicitly named by the user).'
   '| Grok 4.7 | 8/10 | 10/10 |'
